@@ -1,0 +1,25 @@
+{
+  "start_url": "http://pornav.net/",
+  "player": "builtin",
+  "allowed_domains": [],
+  "sources": [
+    {
+      "id": "site_a",
+      "name": "Сайт A",
+      "enabled": true,
+      "start_url": "https://de.pornhub.org/video",
+      "item_selector": "div.card",
+      "title_selector": "a.title",
+      "link_selector": "a.title"
+    },
+    {
+      "id": "site_b",
+      "name": "Сайт B",
+      "enabled": false,
+      "start_url": "https://www.xvideos3.com/best/2026-11/",
+      "item_selector": "div.item",
+      "title_selector": "h2",
+      "link_selector": "a"
+    }
+  ]
+}
