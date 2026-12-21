@@ -135,7 +135,17 @@ public class MainActivity extends Activity {
     private void loadSite(String url){ hidePlayer(); currentUrl=url; candidateUrl=""; openVideo.setVisibility(View.GONE); web.loadUrl(url); }
     private void injectVideoProbe(){
         if(web==null)return;
-        String js="(function(){if(window.__pvulProbe)return;window.__pvulProbe=1;function scan(){document.querySelectorAll('video').forEach(function(v){var u=v.currentSrc||v.src;if(u&&u.indexOf('blob:')!==0&&window.PVUL)PVUL.video(u);});}scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true});document.addEventListener('play',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'){var u=v.currentSrc||v.src;if(u&&u.indexOf('blob:')!==0)PVUL.video(u);}},true);})();";
+        String js="(function(){if(window.__pvulProbe)return;window.__pvulProbe=1;"+
+          "var css=document.createElement('style');css.innerHTML=':focus{outline:3px solid #58a6ff!important;outline-offset:3px!important}';document.head.appendChild(css);"+
+          "var sel='a[href],button,input,select,textarea,[role=button],[tabindex]';"+
+          "function scan(){document.querySelectorAll('video').forEach(function(v){var u=v.currentSrc||v.src;if(u&&u.indexOf('blob:')!==0&&window.PVUL)PVUL.video(u);});}"+
+          "scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true});"+
+          "document.addEventListener('play',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'){var u=v.currentSrc||v.src;if(u&&u.indexOf('blob:')!==0)PVUL.video(u);}},true);"+
+          "document.addEventListener('keydown',function(e){var dirs={19:'up',20:'down',21:'left',22:'right'};var d=dirs[e.keyCode];if(!d)return;"+
+          "var a=Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function(x){var r=x.getBoundingClientRect(),s=getComputedStyle(x);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';});"+
+          "if(!a.length)return;var c=document.activeElement;if(a.indexOf(c)<0){a[0].focus();e.preventDefault();return;}var r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,b=null,bs=1e12;"+
+          "a.forEach(function(x){if(x===c)return;var q=x.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,forward=d==='right'?dx:d==='left'?-dx:d==='down'?dy:-dy;if(forward<=0)return;var side=d==='left'||d==='right'?Math.abs(dy):Math.abs(dx);var score=forward+side*2;if(score<bs){bs=score;b=x;}});"+
+          "if(b){b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'});}else window.scrollBy(0,d==='down'?Math.max(120,innerHeight*.65):d==='up'?-Math.max(120,innerHeight*.65):0);e.preventDefault();e.stopPropagation();},true);})();";
         web.evaluateJavascript(js,null);
     }
     private class VideoBridge {
