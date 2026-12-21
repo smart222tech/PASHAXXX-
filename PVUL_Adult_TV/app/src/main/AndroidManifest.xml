@@ -3,19 +3,19 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
     <application
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="PVUL Adult TV"
-        android:icon="@drawable/ic_pvul"
+        android:allowBackup="true"
         android:banner="@drawable/tv_banner"
-        android:usesCleartextTraffic="false"
-        android:hardwareAccelerated="true"
-        android:supportsRtl="true">
+        android:icon="@drawable/ic_pvul"
+        android:label="PVUL TV WebShell"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PVUL.Leanback">
         <activity
-            android:name=".TvMainActivity"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize"
-            android:exported="true">
+            android:name=".ui.MainActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
