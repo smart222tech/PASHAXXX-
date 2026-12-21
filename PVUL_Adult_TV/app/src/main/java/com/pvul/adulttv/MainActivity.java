@@ -15,6 +15,8 @@ import android.graphics.Bitmap;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
 import java.util.*;
 
@@ -31,6 +33,8 @@ public class MainActivity extends Activity {
     private String currentUrl=URLS[0], candidateUrl="";
     private String playerMode="internal";
     private boolean playerVisible=false, tvMode=false;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
     private final HashSet<String> blockedHosts=new HashSet<>(Arrays.asList(
       "doubleclick.net","googlesyndication.com","googleadservices.com","adservice.google.com",
       "popads.net","popcash.net","trafficjunky.net","exoclick.com","juicyads.com"," adsterra.com",
@@ -102,7 +106,17 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onCreateWindow(WebView view,boolean dialog,boolean userGesture,android.os.Message resultMsg){ status.setText("Popup blocked"); return false; }
-            @Override public void onShowCustomView(View view,CustomViewCallback callback){ status.setText("Site fullscreen video"); super.onShowCustomView(view,callback); }
+            @Override public void onShowCustomView(View view,CustomViewCallback callback){
+                if(customView!=null){callback.onCustomViewHidden();return;}
+                customView=view; customViewCallback=callback;
+                root.addView(view,new FrameLayout.LayoutParams(-1,-1));
+                view.setFocusable(true); view.requestFocus(); status.setText("Fullscreen website video  •  Back to return");
+            }
+            @Override public void onHideCustomView(){
+                if(customView!=null){root.removeView(customView);customView=null;}
+                if(customViewCallback!=null){customViewCallback.onCustomViewHidden();customViewCallback=null;}
+                if(web!=null)web.requestFocus();
+            }
             @Override public void onProgressChanged(WebView view,int progress){ if(progress==100) injectVideoProbe(); }
         });
         webFrame.addView(web,new FrameLayout.LayoutParams(-1,-1));
@@ -146,7 +160,14 @@ public class MainActivity extends Activity {
         playerView=new PlayerView(this); playerView.setUseController(true); playerView.setControllerAutoShow(true);
         playerFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
         root.addView(playerFrame,new FrameLayout.LayoutParams(-1,-1));
-        player=new ExoPlayer.Builder(this).build(); playerView.setPlayer(player);
+        Map<String,String> headers=new HashMap<>();
+        headers.put("Referer",currentUrl);
+        headers.put("User-Agent",web.getSettings().getUserAgentString());
+        String cookie=CookieManager.getInstance().getCookie(url);
+        if(cookie!=null&&!cookie.isEmpty())headers.put("Cookie",cookie);
+        DefaultHttpDataSource.Factory httpFactory=new DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers);
+        DefaultMediaSourceFactory mediaFactory=new DefaultMediaSourceFactory(this).setDataSourceFactory(httpFactory);
+        player=new ExoPlayer.Builder(this).setMediaSourceFactory(mediaFactory).build(); playerView.setPlayer(player);
         player.setMediaItem(MediaItem.fromUri(url)); player.prepare(); player.play();
         player.addListener(new Player.Listener(){@Override public void onPlaybackStateChanged(int state){if(state==Player.STATE_ENDED)status.setText("Playback finished");}});
         playerView.requestFocus();
