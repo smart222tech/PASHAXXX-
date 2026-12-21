@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.pvul.adulttv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.pvul.adulttv'
+        minSdk 23
+        targetSdk 28
+        versionCode 2
+        versionName '2.0.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-ui:1.5.1'
+}
