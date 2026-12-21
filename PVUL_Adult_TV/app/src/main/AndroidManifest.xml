@@ -6,12 +6,13 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="PVUL Adult TV"
+        android:icon="@drawable/ic_pvul"
         android:banner="@drawable/tv_banner"
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true"
         android:supportsRtl="true">
         <activity
-            android:name=".MainActivity"
+            android:name=".TvMainActivity"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize"
             android:exported="true">
