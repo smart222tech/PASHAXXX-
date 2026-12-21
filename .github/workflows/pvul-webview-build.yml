@@ -6,6 +6,7 @@ on:
     paths:
       - "PVUL_Adult_WebView_AndroidTV_Phone.zip"
       - ".github/workflows/pvul-webview-build.yml"
+      - ".github/workflows/main.yml"
 
 permissions:
   contents: read
