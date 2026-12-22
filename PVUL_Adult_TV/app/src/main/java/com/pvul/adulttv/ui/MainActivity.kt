@@ -16,12 +16,17 @@ import android.widget.*
 import com.pvul.adulttv.data.*
 import org.json.JSONArray
 import org.json.JSONObject
+import android.graphics.Bitmap
+import android.util.LruCache
 import java.net.URL
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val worker = Executors.newFixedThreadPool(4)
     private val provider = HtmlCatalogProvider()
+    private val posters = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
     private val prefs by lazy { getSharedPreferences("pasha_flix_data", MODE_PRIVATE) }
     private lateinit var content: LinearLayout
     private lateinit var searchField: EditText
@@ -355,11 +360,23 @@ class MainActivity : Activity() {
             }
         }
         cardRoot.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(42)))
-        worker.execute {
+        val cached = posters.get(card.posterUrl)
+        if (cached != null) {
+            poster.setImageBitmap(cached)
+        } else worker.execute {
             val bitmap = runCatching {
-                URL(card.posterUrl).openStream().use { BitmapFactory.decodeStream(it) }
+                val connection = URL(card.posterUrl).openConnection().apply {
+                    connectTimeout = 10000
+                    readTimeout = 12000
+                    setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; Android TV) AppleWebKit/537.36 Chrome/120.0 Safari/537.36")
+                    setRequestProperty("Referer", card.pageUrl)
+                }
+                connection.getInputStream().use { BitmapFactory.decodeStream(it) }
             }.getOrNull()
-            if (bitmap != null) runOnUiThread { poster.setImageBitmap(bitmap) }
+            if (bitmap != null) {
+                posters.put(card.posterUrl, bitmap)
+                runOnUiThread { if (!isFinishing && !isDestroyed) poster.setImageBitmap(bitmap) }
+            }
         }
         return cardRoot
     }
