@@ -76,7 +76,9 @@ class VideoPlayerActivity : Activity() {
                         showPlaybackError(error)
                     }
                     override fun onPlaybackStateChanged(playbackState: Int) {
-                        if (playbackState == Player.STATE_ENDED) playbackPrefs.edit().remove(progressKey).apply()
+                        if (playbackState == Player.STATE_ENDED) {
+                            playbackPrefs.edit().remove(progressKey).remove("continue_entry").apply()
+                        }
                     }
                 })
                 prepareAndPlay(exo)
@@ -137,7 +139,17 @@ class VideoPlayerActivity : Activity() {
             return
         }
         val position = exo.currentPosition
-        if (position > 10_000L) playbackPrefs.edit().putLong(progressKey, position).apply()
+        if (position > 10_000L) {
+            val entry = org.json.JSONObject()
+                .put("url", mediaUrl)
+                .put("page_url", sourcePage)
+                .put("title", titleText)
+                .put("position", position)
+            playbackPrefs.edit()
+                .putLong(progressKey, position)
+                .putString("continue_entry", entry.toString())
+                .apply()
+        }
     }
 
     override fun onPause() {
