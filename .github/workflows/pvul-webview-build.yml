@@ -1,4 +1,4 @@
-name: PASHA FLIX Android TV APK
+name: PASHXXX Android TV APK
 
 on:
   workflow_dispatch:
@@ -25,17 +25,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build PASHA FLIX debug APK
+      - name: Build PASHXXX debug APK
         working-directory: PVUL_Adult_TV
         run: gradle --no-daemon assembleDebug
       - name: Rename stage 1 APK
         run: |
           mkdir -p dist
-          cp PVUL_Adult_TV/app/build/outputs/apk/debug/app-debug.apk dist/pasha-flix-debug.apk
+          cp PVUL_Adult_TV/app/build/outputs/apk/debug/app-debug.apk dist/pashxxx-debug.apk
       - name: Upload stage 1 APK
         uses: actions/upload-artifact@v4
         with:
-          name: pasha-flix-debug
-          path: dist/pasha-flix-debug.apk
+          name: pashxxx-debug
+          path: dist/pashxxx-debug.apk
           if-no-files-found: error
           retention-days: 14
