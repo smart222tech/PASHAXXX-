@@ -110,12 +110,29 @@ class HtmlCatalogProvider {
         for (a in doc.select("a[href]")) {
             val img = a.selectFirst("img") ?: continue
             val href = a.absUrl("href")
-            val poster = listOf("src", "data-src", "data-original", "data-lazy-src", "data-thumb")
-                .asSequence()
-                .map { attribute -> img.absUrl(attribute).ifBlank { img.attr(attribute) } }
+            val posterCandidates = mutableListOf<String>()
+            listOf("src", "data-src", "data-original", "data-lazy-src", "data-thumb", "data-original-src")
+                .forEach { attribute ->
+                    val raw = img.attr(attribute).trim()
+                    if (raw.isNotBlank()) posterCandidates.add(raw)
+                }
+            // Responsive images often keep the real poster only in srcset or a picture/source node.
+            listOf(img.attr("srcset"), a.selectFirst("source[srcset]")?.attr("srcset").orEmpty())
+                .filter { it.isNotBlank() }
+                .forEach { srcset ->
+                    srcset.split(",").forEach { candidate ->
+                        candidate.trim().substringBefore(" ").takeIf { it.isNotBlank() }
+                            ?.let(posterCandidates::add)
+                    }
+                }
+            val poster = posterCandidates.asSequence()
+                .mapNotNull { raw ->
+                    runCatching { URI(source.home).resolve(raw).toString() }.getOrNull()
+                }
                 .firstOrNull { it.startsWith("https://") || it.startsWith("http://") }
                 .orEmpty()
-            val title = a.attr("title").ifBlank { img.attr("alt") }.ifBlank { a.text() }
+            val title = a.attr("title").ifBlank { img.attr("alt") }
+                .ifBlank { img.attr("aria-label") }.ifBlank { a.text() }
             if (!href.startsWith("https://") || poster.isBlank() || title.isBlank()) continue
             val sameHost = runCatching { URI(href).host == URI(source.home).host }.getOrDefault(false)
             if (!sameHost || href == source.home || href.contains("login") || href.contains("signup")) continue
