@@ -7,21 +7,33 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.*
 import com.pvul.adulttv.data.*
+import org.json.JSONArray
+import org.json.JSONObject
 import java.net.URL
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val worker = Executors.newFixedThreadPool(4)
     private val provider = HtmlCatalogProvider()
+    private val prefs by lazy { getSharedPreferences("pasha_flix_data", MODE_PRIVATE) }
     private lateinit var content: LinearLayout
+    private lateinit var searchField: EditText
+    private val catalog = linkedMapOf<String, VideoCard>()
+    private val favorites = linkedSetOf<String>()
+    private val history = mutableListOf<String>()
     private var selected = AdultSources.all.first()
+    private var viewMode = "catalog"
+    private var searchQuery = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoreLocalData()
         if (!getPreferences(0).getBoolean("age_confirmed", false)) {
             AlertDialog.Builder(this)
                 .setTitle("PASHA FLIX · 18+")
@@ -37,10 +49,50 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun restoreLocalData() {
+        favorites.addAll(prefs.getStringSet("favorites", emptySet()) ?: emptySet())
+        val historyJson = runCatching { JSONArray(prefs.getString("history", "[]")) }.getOrNull()
+        if (historyJson != null) {
+            for (i in 0 until historyJson.length()) history.add(historyJson.optString(i))
+        }
+        val cacheJson = runCatching { JSONArray(prefs.getString("catalog_cache", "[]")) }.getOrNull()
+        if (cacheJson != null) {
+            for (i in 0 until cacheJson.length()) {
+                val item = cacheJson.optJSONObject(i) ?: continue
+                val card = VideoCard(
+                    item.optString("sourceId"),
+                    item.optString("sourceName"),
+                    item.optString("title"),
+                    item.optString("pageUrl"),
+                    item.optString("posterUrl")
+                )
+                if (card.pageUrl.isNotBlank()) catalog[card.pageUrl] = card
+            }
+        }
+    }
+
+    private fun persistLocalData() {
+        prefs.edit()
+            .putStringSet("favorites", favorites.toSet())
+            .putString("history", JSONArray(history).toString())
+            .putString("catalog_cache", JSONArray().apply {
+                catalog.values.forEach { card ->
+                    put(JSONObject().apply {
+                        put("sourceId", card.sourceId)
+                        put("sourceName", card.sourceName)
+                        put("title", card.title)
+                        put("pageUrl", card.pageUrl)
+                        put("posterUrl", card.posterUrl)
+                    })
+                }
+            }.toString())
+            .apply()
+    }
+
     private fun showHome() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(36), dp(24), dp(36), dp(24))
+            setPadding(dp(30), dp(18), dp(30), dp(18))
             setBackgroundColor(Color.rgb(10, 14, 24))
         }
         root.addView(TextView(this).apply {
@@ -50,11 +102,40 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "Выберите источник"
-            textSize = 16f
+            text = "Каталог · поиск · избранное · история"
+            textSize = 15f
             setTextColor(0xffaab7ca.toInt())
-            setPadding(0, dp(6), 0, dp(14))
+            setPadding(0, dp(4), 0, dp(10))
         })
+
+        searchField = EditText(this).apply {
+            hint = "Поиск по названию…"
+            setSingleLine(true)
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setHintTextColor(0xff9aa8bc.toInt())
+            setPadding(dp(12), 0, dp(12), 0)
+            background = GradientDrawable().apply {
+                setColor(0xff182337.toInt())
+                cornerRadius = dp(8).toFloat()
+            }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    searchQuery = s?.toString().orEmpty()
+                    renderCards()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        root.addView(searchField, LinearLayout.LayoutParams(-1, dp(48)))
+
+        val navigation = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        navigation.addView(navButton("Каталог") { viewMode = "catalog"; renderCards() })
+        navigation.addView(navButton("Избранное") { viewMode = "favorites"; renderCards() })
+        navigation.addView(navButton("История") { viewMode = "history"; renderCards() })
+        root.addView(navigation)
+
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         AdultSources.all.forEach { source ->
             val button = Button(this).apply {
@@ -63,49 +144,96 @@ class MainActivity : Activity() {
                 isFocusable = true
                 setOnClickListener {
                     selected = source
+                    viewMode = "catalog"
                     loadSource()
                 }
             }
-            tabs.addView(button, LinearLayout.LayoutParams(0, dp(54), 1f).apply {
-                setMargins(dp(4), 0, dp(4), dp(8))
+            tabs.addView(button, LinearLayout.LayoutParams(0, dp(50), 1f).apply {
+                setMargins(dp(3), dp(3), dp(3), dp(5))
             })
         }
         root.addView(tabs)
+
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        renderCards()
         loadSource()
     }
 
+    private fun navButton(title: String, action: () -> Unit): Button {
+        return Button(this).apply {
+            text = title
+            isAllCaps = false
+            isFocusable = true
+            setOnClickListener { action() }
+            layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                setMargins(dp(3), dp(5), dp(3), dp(5))
+            }
+        }
+    }
+
     private fun loadSource() {
+        if (viewMode != "catalog") return
         content.removeAllViews()
         content.addView(label("Загрузка ${selected.name}…"))
+        val sourceAtRequest = selected
         worker.execute {
-            val result = runCatching { provider.load(selected) }
+            val result = runCatching { provider.load(sourceAtRequest) }
             runOnUiThread {
-                content.removeAllViews()
+                if (selected.id != sourceAtRequest.id || viewMode != "catalog") return@runOnUiThread
                 val cards = result.getOrNull().orEmpty()
-                if (cards.isEmpty()) {
+                cards.forEach { catalog[it.pageUrl] = it }
+                persistLocalData()
+                renderCards()
+                if (cards.isEmpty() && catalog.values.none { it.sourceId == selected.id }) {
                     content.addView(label(
                         result.exceptionOrNull()?.let { "Не удалось загрузить каталог: ${it.message}" }
                             ?: "Карточки каталога не найдены. Проверьте подключение или доступность источника."
                     ))
                 }
-                cards.chunked(3).forEach { group ->
-                    val row = LinearLayout(this).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.TOP
-                    }
-                    group.forEach { card ->
-                        row.addView(createCard(card), LinearLayout.LayoutParams(0, dp(218), 1f).apply {
-                            setMargins(dp(7), dp(7), dp(7), dp(7))
-                        })
-                    }
-                    content.addView(row)
-                }
             }
+        }
+    }
+
+    private fun renderCards() {
+        if (!::content.isInitialized) return
+        content.removeAllViews()
+        val base = when (viewMode) {
+            "favorites" -> catalog.values.filter { favorites.contains(it.pageUrl) }
+            "history" -> history.mapNotNull { catalog[it] }
+            else -> catalog.values.filter { it.sourceId == selected.id }
+        }
+        val visible = base.filter { it.title.contains(searchQuery, ignoreCase = true) }
+        val heading = when (viewMode) {
+            "favorites" -> "Избранное"
+            "history" -> "История просмотров"
+            else -> selected.name
+        }
+        content.addView(label("$heading · ${visible.size}"))
+        if (visible.isEmpty()) {
+            val message = when {
+                searchQuery.isNotBlank() -> "Ничего не найдено."
+                viewMode == "favorites" -> "Пока нет избранных видео. Добавляйте их кнопкой ☆ на карточке."
+                viewMode == "history" -> "История пока пуста. Открытые видео появятся здесь."
+                else -> "Каталог пока пуст. Обновите источник или проверьте доступность сайта."
+            }
+            content.addView(label(message))
+            return
+        }
+        visible.chunked(3).forEach { group ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+            }
+            group.forEach { card ->
+                row.addView(createCard(card), LinearLayout.LayoutParams(0, dp(254), 1f).apply {
+                    setMargins(dp(7), dp(7), dp(7), dp(7))
+                })
+            }
+            content.addView(row)
         }
     }
 
@@ -122,8 +250,8 @@ class MainActivity : Activity() {
             setPadding(dp(7), dp(7), dp(7), dp(7))
             setOnClickListener { openCard(card) }
             setOnFocusChangeListener { view, focused ->
-                view.animate().scaleX(if (focused) 1.045f else 1f)
-                    .scaleY(if (focused) 1.045f else 1f).setDuration(120).start()
+                view.animate().scaleX(if (focused) 1.035f else 1f)
+                    .scaleY(if (focused) 1.035f else 1f).setDuration(120).start()
                 view.alpha = if (focused) 1f else .88f
             }
         }
@@ -135,11 +263,22 @@ class MainActivity : Activity() {
         cardRoot.addView(TextView(this).apply {
             text = card.title
             setTextColor(Color.WHITE)
-            textSize = 14f
+            textSize = 13f
             maxLines = 2
             gravity = Gravity.CENTER
-            setPadding(dp(5), dp(8), dp(5), dp(4))
-        }, LinearLayout.LayoutParams(-1, dp(52)))
+            setPadding(dp(5), dp(5), dp(5), dp(3))
+        }, LinearLayout.LayoutParams(-1, dp(46)))
+        val favoriteButton = Button(this).apply {
+            text = if (favorites.contains(card.pageUrl)) "★ В избранном" else "☆ В избранное"
+            textSize = 11f
+            isAllCaps = false
+            setOnClickListener {
+                if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
+                persistLocalData()
+                renderCards()
+            }
+        }
+        cardRoot.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(42)))
         worker.execute {
             val bitmap = runCatching {
                 URL(card.posterUrl).openStream().use { BitmapFactory.decodeStream(it) }
@@ -150,6 +289,10 @@ class MainActivity : Activity() {
     }
 
     private fun openCard(card: VideoCard) {
+        history.remove(card.pageUrl)
+        history.add(0, card.pageUrl)
+        while (history.size > 100) history.removeAt(history.lastIndex)
+        persistLocalData()
         Toast.makeText(this, "Загружаю видео…", Toast.LENGTH_SHORT).show()
         worker.execute {
             val result = runCatching { provider.loadDetail(card) }
@@ -197,9 +340,9 @@ class MainActivity : Activity() {
 
     private fun label(value: String) = TextView(this).apply {
         text = value
-        textSize = 18f
+        textSize = 17f
         setTextColor(Color.WHITE)
-        setPadding(dp(10), dp(18), dp(10), dp(18))
+        setPadding(dp(10), dp(15), dp(10), dp(15))
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
