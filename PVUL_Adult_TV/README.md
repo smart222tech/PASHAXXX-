@@ -1,20 +1,23 @@
-# PVUL Adult TV
+# PASHA FLIX — Android TV / Fire TV
 
-Android TV / Amazon Fire TV Stick focused browser app with a remote-first interface.
+Native Android TV catalogue prototype built in Kotlin. The application does not present a general-purpose browser UI.
+
+## Current implementation
+- Three configured sources only: PornAv, XVideos and Pornhub.
+- First-run 18+ confirmation.
+- Source tabs and a remote-focusable poster catalogue.
+- HTML metadata/catalog extraction using Jsoup.
+- Native Media3 playback for direct MP4/HLS URLs exposed in public page markup.
+- Landscape TV layout and D-pad focus scaling.
 
 ## Build
-Open this folder in Android Studio or run:
-`gradle assembleDebug`
+From this directory:
+`gradle --no-daemon assembleDebug`
 
-GitHub Actions builds `app-debug.apk` on pushes to this folder and uploads it as the `PVUL-Adult-TV-debug` artifact.
+GitHub Actions workflow: `.github/workflows/pvul-webview-build.yml`.
 
-## Features
-- Remote-friendly site bar and native controls (D-pad, OK, Back, media keys).
-- WebView with JavaScript, cookies and DOM storage.
-- Blocks new-window popups and a small set of common advertising hosts.
-- Detects accessible HTML5 video URLs and offers built-in Media3 playback.
-- Optional VLC / MX Player handoff when installed; built-in playback is the fallback.
-- Phone touchscreen remains supported.
+## Important compatibility note
+The three sites use different page structures and may render catalogues or playback through JavaScript, protected embeds, session-bound URLs or DRM. The current generic parser intentionally does not bypass access controls and only hands direct MP4/HLS URLs to Media3. Site-specific parsing and playback compatibility still require validation against the live pages. A source can therefore show an empty catalogue or a page without a playable direct stream until its adapter is implemented and tested.
 
-## Limitations
-Some sites use DRM, blob URLs, encrypted manifests, or player-specific authentication. Those streams cannot always be extracted or handed to another player. In those cases the video stays in the website's own player. Popup/ad blocking is best-effort and cannot guarantee that every site overlay or redirect is suppressed.
+## Upstream attribution
+The project is being adapted toward the TV catalogue patterns found in FlickTV. This initial native implementation is not a full source-code import of FlickTV. Before importing or distributing upstream FlickTV code, retain its GPL-3.0 license and comply with its corresponding source-distribution obligations.
