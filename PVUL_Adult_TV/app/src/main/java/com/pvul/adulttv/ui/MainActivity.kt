@@ -366,12 +366,30 @@ class MainActivity : Activity() {
         } else worker.execute {
             val bitmap = runCatching {
                 val connection = URL(card.posterUrl).openConnection().apply {
-                    connectTimeout = 10000
-                    readTimeout = 12000
+                    connectTimeout = 8000
+                    readTimeout = 10000
                     setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; Android TV) AppleWebKit/537.36 Chrome/120.0 Safari/537.36")
                     setRequestProperty("Referer", card.pageUrl)
                 }
-                connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+                connection.getInputStream().use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 8 * 1024 * 1024) throw IllegalStateException("Poster image is too large")
+                        output.write(buffer, 0, count)
+                    }
+                    val bytes = output.toByteArray()
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    var sample = 1
+                    while (bounds.outWidth / sample > 900 || bounds.outHeight / sample > 700) sample *= 2
+                    val options = BitmapFactory.Options().apply { inSampleSize = sample.coerceAtLeast(1) }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                }
             }.getOrNull()
             if (bitmap != null) {
                 posters.put(card.posterUrl, bitmap)
