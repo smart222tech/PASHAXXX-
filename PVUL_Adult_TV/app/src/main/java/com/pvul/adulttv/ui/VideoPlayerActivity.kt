@@ -115,11 +115,11 @@ class VideoPlayerActivity : Activity() {
             finish()
             return
         }
-        runCatching {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(sourcePage)))
-        }.onFailure {
-            Toast.makeText(this, "Не найден браузер для открытия страницы", Toast.LENGTH_LONG).show()
-        }
+        startActivity(
+            Intent(this, OfficialPlaybackActivity::class.java)
+                .putExtra(OfficialPlaybackActivity.EXTRA_URL, sourcePage)
+                .putExtra(OfficialPlaybackActivity.EXTRA_TITLE, titleText)
+        )
         finish()
     }
 
