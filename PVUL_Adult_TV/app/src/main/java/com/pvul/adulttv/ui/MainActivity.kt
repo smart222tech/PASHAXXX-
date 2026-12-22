@@ -208,6 +208,7 @@ class MainActivity : Activity() {
         navigation.addView(navButton("Каталог") { viewMode = "catalog"; renderCards() })
         navigation.addView(navButton("Избранное") { viewMode = "favorites"; renderCards() })
         navigation.addView(navButton("История") { viewMode = "history"; renderCards() })
+        navigation.addView(navButton("Обновить") { viewMode = "catalog"; loadSource() })
         navigation.addView(navButton("PIN") { showPinSettings() })
         root.addView(navigation)
 
@@ -366,7 +367,7 @@ class MainActivity : Activity() {
     private fun showDetails(card: VideoCard) {
         AlertDialog.Builder(this)
             .setTitle(card.title)
-            .setMessage("Источник: ${card.sourceName}\\n\\nПриложение сначала попробует открыть прямой MP4/HLS, а если он недоступен — загрузит штатный плеер сайта внутри PASHXXX.")
+            .setMessage("Источник: ${card.sourceName}\n\nПриложение сначала попробует открыть прямой MP4/HLS, а если он недоступен — загрузит штатный плеер сайта внутри PASHXXX.")
             .setNegativeButton("Назад", null)
             .setNeutralButton(if (favorites.contains(card.pageUrl)) "Убрать из избранного" else "В избранное") { _, _ ->
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
