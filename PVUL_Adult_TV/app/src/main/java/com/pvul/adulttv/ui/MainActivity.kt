@@ -30,7 +30,7 @@ class MainActivity:Activity() {
  private fun showHome() {
   val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(36),dp(24),dp(36),dp(24));setBackgroundColor(Color.rgb(10,14,24))}
   root.addView(TextView(this).apply{text="PASHA FLIX";textSize=30f;setTextColor(Color.WHITE);setTypeface(null,Typeface.BOLD)})
-  root.addView(TextView(this).apply{text="Выберите источник";textSize=16f;setTextColor(0xffaab7ca);setPadding(0,dp(6),0,dp(14))})
+  root.addView(TextView(this).apply{text="Выберите источник";textSize=16f;setTextColor(0xffaab7ca.toInt());setPadding(0,dp(6),0,dp(14))})
   val tabs=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
   AdultSources.all.forEach{source->
    val b=Button(this).apply{text=source.name;isAllCaps=false;isFocusable=true;setOnClickListener{selected=source;loadSource()}}
