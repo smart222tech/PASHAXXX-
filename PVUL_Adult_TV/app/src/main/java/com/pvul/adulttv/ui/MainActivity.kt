@@ -343,7 +343,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP
             }
             group.forEach { card ->
-                row.addView(createCard(card), LinearLayout.LayoutParams(0, dp(254), 1f).apply {
+                row.addView(createCard(card), LinearLayout.LayoutParams(0, dp(if (viewMode == "history") 294 else 254), 1f).apply {
                     setMargins(dp(7), dp(7), dp(7), dp(7))
                 })
             }
@@ -393,6 +393,18 @@ class MainActivity : Activity() {
             }
         }
         cardRoot.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(42)))
+        if (viewMode == "history") {
+            cardRoot.addView(Button(this).apply {
+                text = "Убрать из истории"
+                textSize = 10f
+                isAllCaps = false
+                setOnClickListener {
+                    history.remove(card.pageUrl)
+                    persistLocalData()
+                    renderCards()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(36)))
+        }
         val cached = posters.get(card.posterUrl)
         if (cached != null) {
             poster.setImageBitmap(cached)
