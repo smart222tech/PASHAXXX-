@@ -78,12 +78,12 @@ class MainActivity:Activity() {
    val result=runCatching{provider.loadDetail(card)}
    runOnUiThread {
     val stream=result.getOrNull()?.second
-    if(stream!=null) startActivity(android.content.Intent(this,VideoPlayerActivity::class.java).putExtra("title",result.getOrNull()?.first).putExtra("url",stream))
-    else AlertDialog.Builder(this).setTitle(card.title).setMessage("Не найден прямой MP4/HLS-поток, доступный встроенному плееру. DRM и ограничения доступа приложение не обходит.").setPositiveButton("Понятно",null).show()
+    if(stream!=null) startActivity(android.content.Intent(this,VideoPlayerActivity::class.java).putExtra("title",result.getOrNull()?.first).putExtra("url",stream).putExtra("page_url",card.pageUrl))
+    else showSiteFallback(card,"Страница не предоставила приложению открытый прямой MP4/HLS-поток. Возможно, сайт использует встроенный плеер, JavaScript или защищённое воспроизведение.")
    }
   }
  }
- private fun label(value:String)=TextView(this).apply{text=value;textSize=18f;setTextColor(Color.WHITE);setPadding(dp(10),dp(18),dp(10),dp(18))}
+ private fun showSiteFallback(card:VideoCard,message:String) {\n  AlertDialog.Builder(this).setTitle(card.title).setMessage(message+"\\n\\nМожно открыть оригинальную страницу в браузере устройства. Воспроизведение будет выполнять сам сайт, со всеми его штатными ограничениями.")\n   .setNegativeButton("Закрыть",null).setPositiveButton("Открыть на сайте"){_,_->runCatching{startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(card.pageUrl))) }.onFailure{Toast.makeText(this,"Не найден браузер для открытия страницы",Toast.LENGTH_LONG).show()}}.show()\n }\n private fun label(value:String)=TextView(this).apply{text=value;textSize=18f;setTextColor(Color.WHITE);setPadding(dp(10),dp(18),dp(10),dp(18))}
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  override fun onDestroy(){worker.shutdownNow();super.onDestroy()}
 }
