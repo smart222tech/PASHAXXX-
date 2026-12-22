@@ -294,6 +294,39 @@ class MainActivity : Activity() {
             else -> selected.name
         }
         content.addView(label("$heading · ${visible.size}"))
+        if (viewMode == "history" && history.isNotEmpty()) {
+            content.addView(Button(this).apply {
+                text = "Очистить историю просмотров"
+                isAllCaps = false
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Очистить историю?")
+                        .setMessage("Все записи истории просмотров будут удалены. Избранное останется без изменений.")
+                        .setNegativeButton("Отмена", null)
+                        .setPositiveButton("Очистить") { _, _ ->
+                            history.clear()
+                            persistLocalData()
+                            renderCards()
+                        }
+                        .show()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(48)).apply {
+                setMargins(dp(7), dp(3), dp(7), dp(8))
+            })
+        }
+        if (viewMode == "catalog") {
+            content.addView(Button(this).apply {
+                text = "Очистить кэш постеров"
+                isAllCaps = false
+                setOnClickListener {
+                    posters.evictAll()
+                    Toast.makeText(this@MainActivity, "Кэш изображений очищен", Toast.LENGTH_SHORT).show()
+                    renderCards()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(44)).apply {
+                setMargins(dp(7), dp(2), dp(7), dp(6))
+            })
+        }
         if (visible.isEmpty()) {
             val message = when {
                 searchQuery.isNotBlank() -> "Ничего не найдено."
