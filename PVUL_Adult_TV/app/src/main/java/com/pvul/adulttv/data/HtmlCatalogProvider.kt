@@ -82,14 +82,14 @@ class HtmlCatalogProvider {
         // Match only explicit media file extensions, not arbitrary URLs or DRM manifests.
         val html = response.body()
         val mediaPattern = Regex(
-            """(?i)["'](?:file|src|url|contentUrl|videoUrl|hls|mp4)["']\s*:\s*["']((?:https?:\\?/\\?/|/)[^"'\\s<>]+?\.(?:mp4|m3u8)(?:\\?[^"'\\s<>]*)?)["']"""
+            """(?i)["'](?:file|src|url|contentUrl|videoUrl|hls|mp4)["']\s*:\s*["']((?:https?:\?/\?/|/)[^"'\s<>]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>]*)?)["']"""
         )
         mediaPattern.findAll(html).take(30).forEach { match ->
             add(match.groupValues[1].replace("\\/", "/").replace("&amp;", "&"))
         }
 
         // A final extension scan handles plain URL strings in the initial HTML payload.
-        Regex("""(?i)(https?:\\?/\\?/[^"'\\s<>]+?\.(?:mp4|m3u8)(?:\\?[^"'\\s<>]*)?)""")
+        Regex("""(?i)(https?:\?/\?/[^"'\s<>]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>]*)?)""")
             .findAll(html).take(30).forEach { match ->
                 add(match.groupValues[1].replace("\\/", "/").replace("&amp;", "&"))
             }
