@@ -24,6 +24,8 @@ class VideoPlayerActivity : Activity() {
     private var sourcePage: String = ""
     private var titleText: String = ""
     private var errorDialogVisible = false
+    private val playbackPrefs by lazy { getSharedPreferences("pashxxx_playback", MODE_PRIVATE) }
+    private val progressKey by lazy { "position_" + java.security.MessageDigest.getInstance("SHA-256").digest(mediaUrl.toByteArray()).joinToString("") { "%02x".format(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +75,9 @@ class VideoPlayerActivity : Activity() {
                     override fun onPlayerError(error: PlaybackException) {
                         showPlaybackError(error)
                     }
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState == Player.STATE_ENDED) playbackPrefs.edit().remove(progressKey).apply()
+                    }
                 })
                 prepareAndPlay(exo)
             }
@@ -87,6 +92,8 @@ class VideoPlayerActivity : Activity() {
         }
         exo.setMediaItem(itemBuilder.build())
         exo.prepare()
+        val savedPosition = playbackPrefs.getLong(progressKey, 0L)
+        if (savedPosition > 10_000L) exo.seekTo(savedPosition)
         exo.playWhenReady = true
     }
 
@@ -123,7 +130,23 @@ class VideoPlayerActivity : Activity() {
         finish()
     }
 
+    private fun savePlaybackPosition() {
+        val exo = player ?: return
+        if (exo.playbackState == Player.STATE_ENDED) {
+            playbackPrefs.edit().remove(progressKey).apply()
+            return
+        }
+        val position = exo.currentPosition
+        if (position > 10_000L) playbackPrefs.edit().putLong(progressKey, position).apply()
+    }
+
+    override fun onPause() {
+        savePlaybackPosition()
+        super.onPause()
+    }
+
     override fun onStop() {
+        savePlaybackPosition()
         player?.release()
         player = null
         super.onStop()
