@@ -9,6 +9,9 @@ Native Android TV catalogue prototype built in Kotlin. The application does not 
 - HTML metadata/catalog extraction using Jsoup.
 - Native Media3 playback for direct MP4/HLS URLs exposed in public page markup.
 - Landscape TV layout and D-pad focus scaling.
+- Poster URL detection supports lazy-loaded and responsive image attributes, including relative URLs and `srcset`.
+- Poster downloads are capped at 8 MiB and decoded as downscaled thumbnails to reduce Fire TV memory pressure.
+- Poster thumbnails are cached in an in-memory LRU cache.
 
 ## Build
 From this directory:
