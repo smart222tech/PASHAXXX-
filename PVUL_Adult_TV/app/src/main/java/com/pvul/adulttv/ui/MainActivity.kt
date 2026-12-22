@@ -216,6 +216,14 @@ class MainActivity : Activity() {
         navigation.addView(navButton("Обновить") { viewMode = "catalog"; loadSource() })
         navigation.addView(navButton("PIN") { showPinSettings() })
         root.addView(navigation)
+        root.addView(Button(this).apply {
+            text = "▶  Продолжить просмотр"
+            isAllCaps = false
+            textSize = 15f
+            setOnClickListener { resumeLastPlayback() }
+        }, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            setMargins(dp(3), dp(2), dp(3), dp(5))
+        })
 
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         AdultSources.all.forEach { source ->
@@ -254,6 +262,26 @@ class MainActivity : Activity() {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
             }
         }
+    }
+
+    private fun resumeLastPlayback() {
+        val entry = runCatching {
+            JSONObject(prefs.getString("continue_entry", "{}").orEmpty())
+        }.getOrNull()
+        val mediaUrl = entry?.optString("url").orEmpty()
+        val pageUrl = entry?.optString("page_url").orEmpty()
+        val title = entry?.optString("title").orEmpty()
+        val position = entry?.optLong("position", 0L) ?: 0L
+        if (mediaUrl.isBlank() || position <= 10_000L) {
+            Toast.makeText(this, "Нет видео, которое можно продолжить", Toast.LENGTH_SHORT).show()
+            return
+        }
+        startActivity(
+            android.content.Intent(this, VideoPlayerActivity::class.java)
+                .putExtra("title", title)
+                .putExtra("url", mediaUrl)
+                .putExtra("page_url", pageUrl)
+        )
     }
 
     private fun loadSource() {
