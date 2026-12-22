@@ -110,9 +110,11 @@ class HtmlCatalogProvider {
         for (a in doc.select("a[href]")) {
             val img = a.selectFirst("img") ?: continue
             val href = a.absUrl("href")
-            val poster = img.absUrl("src").ifBlank {
-                img.absUrl("data-src").ifBlank { img.absUrl("data-original") }
-            }
+            val poster = listOf("src", "data-src", "data-original", "data-lazy-src", "data-thumb")
+                .asSequence()
+                .map { attribute -> img.absUrl(attribute).ifBlank { img.attr(attribute) } }
+                .firstOrNull { it.startsWith("https://") || it.startsWith("http://") }
+                .orEmpty()
             val title = a.attr("title").ifBlank { img.attr("alt") }.ifBlank { a.text() }
             if (!href.startsWith("https://") || poster.isBlank() || title.isBlank()) continue
             val sameHost = runCatching { URI(href).host == URI(source.home).host }.getOrDefault(false)
