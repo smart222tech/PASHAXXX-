@@ -368,6 +368,8 @@ class MainActivity : Activity() {
                 val connection = URL(card.posterUrl).openConnection().apply {
                     connectTimeout = 8000
                     readTimeout = 10000
+                    instanceFollowRedirects = true
+                    useCaches = true
                     setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; Android TV) AppleWebKit/537.36 Chrome/120.0 Safari/537.36")
                     setRequestProperty("Referer", card.pageUrl)
                 }
