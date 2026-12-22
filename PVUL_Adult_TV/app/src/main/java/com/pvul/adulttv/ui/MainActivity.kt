@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         restoreLocalData()
         if (!getPreferences(0).getBoolean("age_confirmed", false)) {
             AlertDialog.Builder(this)
-                .setTitle("PASHA FLIX · 18+")
+                .setTitle("PASHXXX · 18+")
                 .setMessage("Это приложение предназначено только для совершеннолетних пользователей. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.")
                 .setCancelable(false)
                 .setNegativeButton("Выход") { _, _ -> finish() }
@@ -62,7 +62,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Родительский контроль")
-            .setMessage("Для доступа к PASHA FLIX требуется PIN.")
+            .setMessage("Для доступа к PASHXXX требуется PIN.")
             .setView(field)
             .setCancelable(false)
             .setPositiveButton("Продолжить") { _, _ ->
@@ -170,7 +170,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(10, 14, 24))
         }
         root.addView(TextView(this).apply {
-            text = "PASHA FLIX"
+            text = "PASHXXX"
             textSize = 30f
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
