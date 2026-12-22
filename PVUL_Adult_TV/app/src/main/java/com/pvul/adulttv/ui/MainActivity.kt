@@ -366,7 +366,7 @@ class MainActivity : Activity() {
     private fun showDetails(card: VideoCard) {
         AlertDialog.Builder(this)
             .setTitle(card.title)
-            .setMessage("Источник: ${card.sourceName}\\n\\nВыберите действие. Если сайт использует встроенный или защищённый плеер, приложение откроет оригинальную страницу.")
+            .setMessage("Источник: ${card.sourceName}\\n\\nПриложение сначала попробует открыть прямой MP4/HLS, а если он недоступен — загрузит штатный плеер сайта внутри PASHXXX.")
             .setNegativeButton("Назад", null)
             .setNeutralButton(if (favorites.contains(card.pageUrl)) "Убрать из избранного" else "В избранное") { _, _ ->
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
@@ -409,21 +409,16 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(card.title)
             .setMessage(
-                message + "\n\nМожно открыть оригинальную страницу в браузере устройства. " +
-                    "Воспроизведение будет выполнять сам сайт, со всеми его штатными ограничениями."
+                message + "\n\nМожно открыть оригинальную страницу во встроенном окне. " +
+                    "Воспроизведение, авторизация и ограничения остаются под контролем сайта."
             )
             .setNegativeButton("Закрыть", null)
-            .setPositiveButton("Открыть на сайте") { _, _ ->
-                runCatching {
-                    startActivity(
-                        android.content.Intent(
-                            android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse(card.pageUrl)
-                        )
-                    )
-                }.onFailure {
-                    Toast.makeText(this, "Не найден браузер для открытия страницы", Toast.LENGTH_LONG).show()
-                }
+            .setPositiveButton("Открыть в PASHXXX") { _, _ ->
+                startActivity(
+                    android.content.Intent(this, OfficialPlaybackActivity::class.java)
+                        .putExtra(OfficialPlaybackActivity.EXTRA_URL, card.pageUrl)
+                        .putExtra(OfficialPlaybackActivity.EXTRA_TITLE, card.title)
+                )
             }.show()
     }
 
