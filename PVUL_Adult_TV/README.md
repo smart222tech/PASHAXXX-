@@ -1,4 +1,4 @@
-# PASHA FLIX — Android TV / Fire TV
+# PASHXXX — Android TV / Fire TV
 
 Native Android TV catalogue prototype built in Kotlin. The application does not present a general-purpose browser UI.
 
