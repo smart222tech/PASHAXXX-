@@ -3,8 +3,6 @@ package com.pvul.adulttv.data
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.net.URI
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
 
 data class VideoCard(
     val sourceId: String,
@@ -104,9 +102,8 @@ class HtmlCatalogProvider {
         return path.endsWith(".mp4") || path.endsWith(".m3u8")
     }
 
-    private fun decode(value: String): String = runCatching {
-        URLDecoder.decode(value.replace("\\/", "/"), StandardCharsets.UTF_8.name())
-    }.getOrDefault(value).replace("&amp;", "&")
+    private fun decode(value: String): String =
+        value.replace("\\/", "/").replace("&amp;", "&")
 
     private fun cards(source: VideoSource, doc: Document): List<VideoCard> {
         val found = linkedMapOf<String, VideoCard>()
