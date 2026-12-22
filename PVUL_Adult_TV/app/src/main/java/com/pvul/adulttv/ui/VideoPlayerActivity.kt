@@ -16,7 +16,7 @@ class VideoPlayerActivity:Activity() {
   val title=intent.getStringExtra("title").orEmpty()
   val root=FrameLayout(this);val view=PlayerView(this)
   root.addView(view,FrameLayout.LayoutParams(-1,-1))
-  root.addView(TextView(this).apply{text=title;setTextColor(0xffffffff);textSize=15f;setPadding(24,16,24,16)},FrameLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT))
+  root.addView(TextView(this).apply{text=title;setTextColor(0xffffffff.toInt());textSize=15f;setPadding(24,16,24,16)},FrameLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT))
   setContentView(root)
   player=ExoPlayer.Builder(this).build().also{view.player=it;it.setMediaItem(MediaItem.fromUri(url));it.prepare();it.playWhenReady=true}
  }
