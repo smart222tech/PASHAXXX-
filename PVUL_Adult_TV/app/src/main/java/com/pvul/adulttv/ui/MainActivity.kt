@@ -1,146 +1,72 @@
 package com.pvul.adulttv.ui
-
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
-import android.view.KeyEvent
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import com.pvul.adulttv.R
+import android.widget.*
+import com.pvul.adulttv.data.*
+import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
-
-    private lateinit var root: LinearLayout
-    private var showingPlaceholder = false
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        showHome()
+class MainActivity:Activity() {
+ private val worker=Executors.newSingleThreadExecutor()
+ private val provider=HtmlCatalogProvider()
+ private lateinit var content:LinearLayout
+ private var selected=AdultSources.all.first()
+ override fun onCreate(savedInstanceState:Bundle?) {
+  super.onCreate(savedInstanceState)
+  if(!getPreferences(0).getBoolean("age_confirmed",false)) {
+   AlertDialog.Builder(this).setTitle("PASHA FLIX · 18+")
+    .setMessage("Это приложение предназначено только для совершеннолетних пользователей. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.")
+    .setCancelable(false).setNegativeButton("Выход"){_,_->finish()}
+    .setPositiveButton("Мне есть 18 лет"){_,_->getPreferences(0).edit().putBoolean("age_confirmed",true).apply();showHome()}.show()
+  } else showHome()
+ }
+ private fun showHome() {
+  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(36),dp(24),dp(36),dp(24));setBackgroundColor(Color.rgb(10,14,24))}
+  root.addView(TextView(this).apply{text="PASHA FLIX";textSize=30f;setTextColor(Color.WHITE);setTypeface(null,1)})
+  root.addView(TextView(this).apply{text="Каталог · выберите источник";textSize=16f;setTextColor(0xffaab7ca);setPadding(0,dp(6),0,dp(18))})
+  val tabs=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+  AdultSources.all.forEach{source->
+   val b=Button(this).apply{text=source.name;isAllCaps=false;isFocusable=true;setOnClickListener{selected=source;loadSource()}}
+   tabs.addView(b,LinearLayout.LayoutParams(0,dp(54),1f))
+  }
+  root.addView(tabs)
+  val scroll=ScrollView(this)
+  content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+  scroll.addView(content);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+  setContentView(root);loadSource()
+ }
+ private fun loadSource() {
+  content.removeAllViews();content.addView(label("Загрузка ${selected.name}…"))
+  worker.execute {
+   val result=runCatching{provider.load(selected)}
+   runOnUiThread {
+    content.removeAllViews()
+    val cards=result.getOrNull().orEmpty()
+    if(cards.isEmpty()) content.addView(label(result.exceptionOrNull()?.let{"Не удалось загрузить каталог: ${it.message}"} ?: "Карточки каталога не найдены."))
+    cards.chunked(3).forEach{group->
+     val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+     group.forEach{card->
+      val b=Button(this).apply{text=card.title;isAllCaps=false;isFocusable=true;minHeight=dp(90);setOnClickListener{openCard(card)}}
+      row.addView(b,LinearLayout.LayoutParams(0,dp(100),1f).apply{setMargins(dp(5),dp(5),dp(5),dp(5))})
+     }
+     content.addView(row)
     }
-
-    private fun showHome() {
-        showingPlaceholder = false
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(48), dp(28), dp(48), dp(28))
-            setBackgroundColor(Color.rgb(13, 20, 32))
-        }
-
-        val title = TextView(this).apply {
-            text = "PVUL TV WEBSHELL"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            gravity = Gravity.CENTER
-        }
-        root.addView(title, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(64)
-        ))
-
-        val subtitle = TextView(this).apply {
-            text = "Выберите раздел"
-            textSize = 17f
-            setTextColor(Color.rgb(177, 194, 215))
-            gravity = Gravity.CENTER
-        }
-        root.addView(subtitle, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
-        ))
-
-        val buttons = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        addMenuButton(buttons, "Открыть сайт") { showPlaceholder("Открыть сайт") }
-        addMenuButton(buttons, "Каталог") { showPlaceholder("Каталог") }
-        addMenuButton(buttons, "Настройки") { showPlaceholder("Настройки") }
-        root.addView(buttons, LinearLayout.LayoutParams(dp(420), LinearLayout.LayoutParams.WRAP_CONTENT))
-
-        setContentView(root)
-        buttons.getChildAt(0).requestFocus()
-    }
-
-    private fun addMenuButton(parent: LinearLayout, label: String, action: () -> Unit) {
-        val button = Button(this).apply {
-            text = label
-            textSize = 19f
-            isAllCaps = false
-            isFocusable = true
-            isFocusableInTouchMode = true
-            setTextColor(Color.WHITE)
-            setBackgroundResource(R.drawable.tv_menu_button)
-            setOnClickListener { action() }
-            setOnFocusChangeListener { view, hasFocus ->
-                view.scaleX = if (hasFocus) 1.035f else 1f
-                view.scaleY = if (hasFocus) 1.035f else 1f
-                view.alpha = if (hasFocus) 1f else 0.82f
-            }
-        }
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(62)
-        )
-        params.topMargin = dp(9)
-        params.bottomMargin = dp(9)
-        parent.addView(button, params)
-    }
-
-    private fun showPlaceholder(section: String) {
-        showingPlaceholder = true
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(40), dp(30), dp(40), dp(30))
-            setBackgroundColor(Color.rgb(13, 20, 32))
-        }
-        page.addView(TextView(this).apply {
-            text = section
-            textSize = 27f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(64)
-        ))
-        page.addView(TextView(this).apply {
-            text = "В разработке"
-            textSize = 21f
-            setTextColor(Color.rgb(177, 194, 215))
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(70)
-        ))
-        val back = Button(this).apply {
-            text = "На главный экран"
-            textSize = 18f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setBackgroundResource(R.drawable.tv_menu_button)
-            setOnClickListener { showHome() }
-        }
-        val params = LinearLayout.LayoutParams(dp(320), dp(60))
-        params.topMargin = dp(24)
-        page.addView(back, params)
-        setContentView(page)
-        back.requestFocus()
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (showingPlaceholder) {
-                showHome()
-            } else {
-                finish()
-            }
-            return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+   }
+  }
+ }
+ private fun openCard(card:VideoCard) {
+  content.removeAllViews();content.addView(label("Открываю: ${card.title}"))
+  worker.execute {
+   val result=runCatching{provider.loadDetail(card)}
+   runOnUiThread {
+    val stream=result.getOrNull()?.second
+    if(stream!=null) startActivity(android.content.Intent(this,VideoPlayerActivity::class.java).putExtra("title",result.getOrNull()?.first).putExtra("url",stream))
+    else AlertDialog.Builder(this).setTitle(card.title).setMessage("Не найден прямой MP4/HLS-поток, доступный встроенному плееру. DRM и ограничения доступа приложение не обходит.").setPositiveButton("Понятно"){_,_->loadSource()}.show()
+   }
+  }
+ }
+ private fun label(value:String)=TextView(this).apply{text=value;textSize=18f;setTextColor(Color.WHITE);setPadding(dp(10),dp(18),dp(10),dp(18))}
+ private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+ override fun onDestroy(){worker.shutdownNow();super.onDestroy()}
 }
