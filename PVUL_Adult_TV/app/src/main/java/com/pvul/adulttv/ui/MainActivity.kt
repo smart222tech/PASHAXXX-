@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -45,8 +46,81 @@ class MainActivity : Activity() {
                     showHome()
                 }.show()
         } else {
-            showHome()
+            requirePin { showHome() }
         }
+    }
+
+    private fun requirePin(onSuccess: () -> Unit) {
+        val savedPin = prefs.getString("parental_pin", "").orEmpty()
+        if (savedPin.isBlank()) {
+            onSuccess()
+            return
+        }
+        val field = EditText(this).apply {
+            hint = "Введите родительский PIN"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Родительский контроль")
+            .setMessage("Для доступа к PASHA FLIX требуется PIN.")
+            .setView(field)
+            .setCancelable(false)
+            .setPositiveButton("Продолжить") { _, _ ->
+                if (field.text.toString() == savedPin) onSuccess()
+                else {
+                    Toast.makeText(this, "Неверный PIN", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+            }
+            .setNegativeButton("Выход") { _, _ -> finish() }
+            .show()
+    }
+
+    private fun showPinSettings() {
+        val currentPin = prefs.getString("parental_pin", "").orEmpty()
+        if (currentPin.isBlank()) {
+            showPinEditor()
+            return
+        }
+        val field = EditText(this).apply {
+            hint = "Текущий PIN"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Родительский контроль")
+            .setMessage("Введите текущий PIN, чтобы изменить или отключить защиту.")
+            .setView(field)
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Проверить") { _, _ ->
+                if (field.text.toString() == currentPin) showPinEditor()
+                else Toast.makeText(this, "Неверный PIN", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
+
+    private fun showPinEditor() {
+        val field = EditText(this).apply {
+            hint = "Новый PIN (4–8 цифр)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Установить родительский PIN")
+            .setMessage("PIN будет запрашиваться при каждом запуске приложения.")
+            .setView(field)
+            .setNegativeButton(if (prefs.getString("parental_pin", "").orEmpty().isBlank()) "Отмена" else "Отключить PIN") { _, _ ->
+                prefs.edit().remove("parental_pin").apply()
+                Toast.makeText(this, "Родительский PIN отключён", Toast.LENGTH_SHORT).show()
+            }
+            .setPositiveButton("Сохранить") { _, _ ->
+                val pin = field.text.toString()
+                if (pin.matches(Regex("\\d{4,8}"))) {
+                    prefs.edit().putString("parental_pin", pin).apply()
+                    Toast.makeText(this, "Родительский PIN сохранён", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "PIN должен содержать 4–8 цифр", Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
     }
 
     private fun restoreLocalData() {
@@ -134,6 +208,7 @@ class MainActivity : Activity() {
         navigation.addView(navButton("Каталог") { viewMode = "catalog"; renderCards() })
         navigation.addView(navButton("Избранное") { viewMode = "favorites"; renderCards() })
         navigation.addView(navButton("История") { viewMode = "history"; renderCards() })
+        navigation.addView(navButton("PIN") { showPinSettings() })
         root.addView(navigation)
 
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -248,7 +323,7 @@ class MainActivity : Activity() {
                 cornerRadius = dp(10).toFloat()
             }
             setPadding(dp(7), dp(7), dp(7), dp(7))
-            setOnClickListener { openCard(card) }
+            setOnClickListener { showDetails(card) }
             setOnFocusChangeListener { view, focused ->
                 view.animate().scaleX(if (focused) 1.035f else 1f)
                     .scaleY(if (focused) 1.035f else 1f).setDuration(120).start()
@@ -288,7 +363,21 @@ class MainActivity : Activity() {
         return cardRoot
     }
 
-    private fun openCard(card: VideoCard) {
+    private fun showDetails(card: VideoCard) {
+        AlertDialog.Builder(this)
+            .setTitle(card.title)
+            .setMessage("Источник: ${card.sourceName}\\n\\nВыберите действие. Если сайт использует встроенный или защищённый плеер, приложение откроет оригинальную страницу.")
+            .setNegativeButton("Назад", null)
+            .setNeutralButton(if (favorites.contains(card.pageUrl)) "Убрать из избранного" else "В избранное") { _, _ ->
+                if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
+                persistLocalData()
+                renderCards()
+            }
+            .setPositiveButton("Смотреть") { _, _ -> playCard(card) }
+            .show()
+    }
+
+    private fun playCard(card: VideoCard) {
         history.remove(card.pageUrl)
         history.add(0, card.pageUrl)
         while (history.size > 100) history.removeAt(history.lastIndex)
