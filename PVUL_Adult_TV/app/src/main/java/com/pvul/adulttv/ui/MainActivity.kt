@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private var selected = AdultSources.all.first()
     private var viewMode = "catalog"
     private var searchQuery = ""
+    private var sourceStatus = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -328,25 +329,56 @@ class MainActivity : Activity() {
 
     private fun loadSource() {
         if (viewMode != "catalog") return
-        content.removeAllViews()
-        content.addView(label("Загрузка ${selected.name}…"))
         val sourceAtRequest = selected
+        sourceStatus = "Подключение к ${sourceAtRequest.name}…"
+        renderCards()
         worker.execute {
-            val result = runCatching { provider.load(sourceAtRequest) }
+            val result = loadSourceWithRetry(sourceAtRequest)
             runOnUiThread {
                 if (selected.id != sourceAtRequest.id || viewMode != "catalog") return@runOnUiThread
                 val cards = result.getOrNull().orEmpty()
                 cards.forEach { catalog[it.pageUrl] = it }
-                persistLocalData()
+                if (result.isSuccess) {
+                    sourceStatus = "Каталог обновлён · ${cards.size} карточек"
+                    persistLocalData()
+                } else {
+                    val cachedCount = catalog.values.count { it.sourceId == sourceAtRequest.id }
+                    sourceStatus = if (cachedCount > 0) {
+                        "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)."
+                    } else {
+                        "Источник временно недоступен. Повторите обновление позже."
+                    }
+                }
                 renderCards()
                 if (cards.isEmpty() && catalog.values.none { it.sourceId == selected.id }) {
                     content.addView(label(
-                        result.exceptionOrNull()?.let { "Не удалось загрузить каталог: ${it.message}" }
+                        result.exceptionOrNull()?.let { "Подробности: ${it.message}" }
                             ?: "Карточки каталога не найдены. Проверьте подключение или доступность источника."
                     ))
                 }
             }
         }
+    }
+
+    private fun loadSourceWithRetry(source: VideoSource): Result<List<VideoCard>> {
+        var lastError: Throwable? = null
+        for (attempt in 1..3) {
+            val attemptResult = runCatching { provider.load(source) }
+            if (attemptResult.isSuccess) return attemptResult
+            val error = attemptResult.exceptionOrNull() ?: break
+            lastError = error
+            val httpStatus = (error as? org.jsoup.HttpStatusException)?.statusCode
+            val retryable = httpStatus == 429 || (httpStatus != null && httpStatus >= 500) ||
+                error is java.io.IOException
+            if (!retryable || attempt == 3) break
+            try {
+                Thread.sleep(700L * attempt)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                break
+            }
+        }
+        return Result.failure(lastError ?: IllegalStateException("Не удалось загрузить каталог"))
     }
 
     private fun renderCards() {
@@ -364,6 +396,9 @@ class MainActivity : Activity() {
             else -> selected.name
         }
         content.addView(label("$heading · ${visible.size}"))
+        if (viewMode == "catalog" && sourceStatus.isNotBlank()) {
+            content.addView(label(sourceStatus))
+        }
         if (viewMode == "history" && history.isNotEmpty()) {
             content.addView(Button(this).apply {
                 text = "Очистить историю просмотров"
