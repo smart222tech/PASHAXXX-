@@ -220,7 +220,7 @@ class MainActivity : Activity() {
             text = "▶  Продолжить просмотр"
             isAllCaps = false
             textSize = 15f
-            setOnClickListener { resumeLastPlayback() }
+            setOnClickListener { showContinueWatching() }
         }, LinearLayout.LayoutParams(-1, dp(46)).apply {
             setMargins(dp(3), dp(2), dp(3), dp(5))
         })
@@ -262,6 +262,48 @@ class MainActivity : Activity() {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
             }
         }
+    }
+
+    private fun showContinueWatching() {
+        val store = getSharedPreferences("pashxxx_playback", MODE_PRIVATE)
+        val entries = runCatching { JSONArray(store.getString("continue_list", "[]")) }.getOrElse { JSONArray() }
+        val items = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }
+        if (items.isEmpty()) {
+            Toast.makeText(this, "Нет незавершённых видео", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = items.map {
+            val seconds = it.optLong("position") / 1000
+            "${it.optString("title")}  ·  ${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Продолжить просмотр")
+            .setItems(labels) { _, index ->
+                val item = items[index]
+                startActivity(
+                    android.content.Intent(this, VideoPlayerActivity::class.java)
+                        .putExtra("title", item.optString("title"))
+                        .putExtra("url", item.optString("url"))
+                        .putExtra("page_url", item.optString("page_url"))
+                )
+            }
+            .setNeutralButton("Очистить список") { _, _ ->
+                AlertDialog.Builder(this)
+                    .setTitle("Очистить список?")
+                    .setMessage("Список продолжения будет очищен.")
+                    .setNegativeButton("Отмена", null)
+                    .setPositiveButton("Очистить") { _, _ ->
+                        val edit = store.edit()
+                        items.forEach {
+                            val hash = java.security.MessageDigest.getInstance("SHA-256")
+                                .digest(it.optString("url").toByteArray()).joinToString("") { b -> "%02x".format(b) }
+                            edit.remove("position_" + hash)
+                        }
+                        edit.remove("continue_list").remove("continue_entry").apply()
+                    }.show()
+            }
+            .setNegativeButton("Назад", null)
+            .show()
     }
 
     private fun resumeLastPlayback() {
