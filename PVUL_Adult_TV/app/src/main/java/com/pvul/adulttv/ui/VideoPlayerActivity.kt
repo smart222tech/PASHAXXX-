@@ -77,7 +77,16 @@ class VideoPlayerActivity : Activity() {
                     }
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         if (playbackState == Player.STATE_ENDED) {
-                            playbackPrefs.edit().remove(progressKey).remove("continue_entry").apply()
+                            val entries = runCatching { org.json.JSONArray(playbackPrefs.getString("continue_list", "[]")) }.getOrElse { org.json.JSONArray() }
+                            val remaining = org.json.JSONArray()
+                            for (i in 0 until entries.length()) {
+                                val item = entries.optJSONObject(i) ?: continue
+                                if (item.optString("page_url") != sourcePage) remaining.put(item)
+                            }
+                            val edit = playbackPrefs.edit().remove(progressKey).putString("continue_list", remaining.toString())
+                            val last = runCatching { org.json.JSONObject(playbackPrefs.getString("continue_entry", "{}").orEmpty()) }.getOrNull()
+                            if (last?.optString("page_url") == sourcePage) edit.remove("continue_entry")
+                            edit.apply()
                         }
                     }
                 })
@@ -145,9 +154,16 @@ class VideoPlayerActivity : Activity() {
                 .put("page_url", sourcePage)
                 .put("title", titleText)
                 .put("position", position)
+            val entries = runCatching { org.json.JSONArray(playbackPrefs.getString("continue_list", "[]")) }.getOrElse { org.json.JSONArray() }
+            val updated = org.json.JSONArray().put(entry)
+            for (i in 0 until entries.length()) {
+                val previous = entries.optJSONObject(i) ?: continue
+                if (previous.optString("page_url") != sourcePage && updated.length() < 30) updated.put(previous)
+            }
             playbackPrefs.edit()
                 .putLong(progressKey, position)
                 .putString("continue_entry", entry.toString())
+                .putString("continue_list", updated.toString())
                 .apply()
         }
     }
