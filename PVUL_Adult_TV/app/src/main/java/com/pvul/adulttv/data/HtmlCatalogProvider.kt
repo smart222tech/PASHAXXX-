@@ -17,7 +17,11 @@ data class VideoSource(val id: String, val name: String, val home: String)
 object AdultSources {
     val all = listOf(
         VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"),
-        VideoSource("pornhub", "Pornhub", "https://www.pornhub.com/")
+        VideoSource("pornhub", "Pornhub", "https://www.pornhub.com/"),
+        VideoSource("pornav", "Pornav", "https://pornav.net/"),
+        VideoSource("youporn", "YouPorn", "https://www.youporn.com/"),
+        VideoSource("redtube", "RedTube", "https://www.redtube.com/"),
+        VideoSource("tube8", "Tube8", "https://www.tube8.com/")
     )
 }
 
@@ -95,13 +99,22 @@ class HtmlCatalogProvider {
             val img = a.selectFirst("img") ?: continue
             val href = a.absUrl("href")
             val posterCandidates = mutableListOf<String>()
-            listOf("src", "data-src", "data-original", "data-lazy-src", "data-thumb", "data-original-src")
-                .forEach { attribute ->
-                    val raw = img.attr(attribute).trim()
-                    if (raw.isNotBlank()) posterCandidates.add(raw)
-                }
-            // Responsive images often keep the real poster only in srcset or a picture/source node.
-            listOf(img.attr("srcset"), a.selectFirst("source[srcset]")?.attr("srcset").orEmpty())
+            // Prefer real lazy-loaded poster attributes over placeholder src pixels.
+            // XVideos commonly places the thumbnail in data-src/data-original or data-thumb.
+            listOf(
+                "data-src", "data-original", "data-thumb", "data-original-src",
+                "data-lazy-src", "data-lazy", "src", "data-srcset"
+            ).forEach { attribute ->
+                val raw = img.attr(attribute).trim()
+                if (raw.isNotBlank()) posterCandidates.add(raw)
+            }
+            // Responsive posters may be attached to img, picture/source, or an ancestor.
+            listOf(
+                img.attr("srcset"),
+                a.selectFirst("source[srcset]")?.attr("srcset").orEmpty(),
+                a.selectFirst("picture source[data-srcset]")?.attr("data-srcset").orEmpty(),
+                img.attr("data-srcset")
+            )
                 .filter { it.isNotBlank() }
                 .forEach { srcset ->
                     srcset.split(",").forEach { candidate ->
@@ -110,10 +123,20 @@ class HtmlCatalogProvider {
                     }
                 }
             val poster = posterCandidates.asSequence()
-                .mapNotNull { raw ->
-                    runCatching { URI(source.home).resolve(raw).toString() }.getOrNull()
+                .flatMap { raw ->
+                    val value = raw.substringBefore(",").trim().substringBefore(" ").trim()
+                    sequenceOf(value, value.replace("&amp;", "&"))
                 }
-                .firstOrNull { it.startsWith("https://") || it.startsWith("http://") }
+                .mapNotNull { raw ->
+                    runCatching {
+                        val normalized = if (raw.startsWith("//")) "https:$raw" else raw
+                        URI(source.home).resolve(normalized).toString()
+                    }.getOrNull()
+                }
+                .firstOrNull {
+                    (it.startsWith("https://") || it.startsWith("http://")) &&
+                        !it.contains("data:image", ignoreCase = true)
+                }
                 .orEmpty()
             val title = a.attr("title").ifBlank { img.attr("alt") }
                 .ifBlank { img.attr("aria-label") }.ifBlank { a.text() }
