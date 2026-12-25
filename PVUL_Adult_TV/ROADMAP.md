@@ -18,3 +18,11 @@
 - Added compact History, Refresh, PIN and language controls.
 - Kept XVideos as the sole source; XNXX and RedTube were removed after failing on the user's Fire TV.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
+
+
+## 2026-12-25 — Final toolbar refinement
+- Removed the History button from the home toolbar.
+- Replaced the language globe with a clearly labelled `Language` button.
+- Kept the `PIN` label and increased its button width and text size.
+- Enlarged the Refresh arrow button for easier Fire TV remote selection.
+- XVideos-only catalogue and playback flow are unchanged.
