@@ -30,3 +30,9 @@ GitHub Actions workflow: `.github/workflows/pvul-webview-build.yml`.
 
 ## Upstream attribution
 The project is being adapted toward TV catalogue patterns found in FlickTV. This implementation is not a full source-code import of FlickTV. Before importing or distributing upstream FlickTV code, retain its GPL-3.0 license and comply with its corresponding source-distribution obligations.
+
+
+### Home toolbar
+- Refresh: enlarged arrow button.
+- PIN: labelled, wider button.
+- Language: text button; History is not shown on the home toolbar.
