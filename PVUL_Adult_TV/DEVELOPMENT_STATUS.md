@@ -27,3 +27,10 @@ feature/pasha-flix-flicktv-base
 - Kept XVideos as the sole source; removed XNXX and RedTube after the user reported they do not work.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
 \n\n## Single-source reliability fix\n- AdultSources contains XVideos only.\n- The home toolbar no longer displays a source selector.\n- Existing XVideos playback and catalogue pagination are preserved.\n
+
+## 2026-12-25 — Final toolbar refinement
+- Removed the History button from the home toolbar.
+- Replaced the language globe with a clearly labelled `Language` button.
+- Kept the `PIN` label and increased its button width and text size.
+- Enlarged the Refresh arrow button for easier Fire TV remote selection.
+- XVideos-only catalogue and playback flow are unchanged.
