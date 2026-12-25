@@ -205,65 +205,28 @@ class MainActivity : Activity() {
             setPadding(dp(30), dp(18), dp(30), dp(18))
             setBackgroundColor(Color.rgb(10, 14, 24))
         }
-        root.addView(TextView(this).apply {
-            text = "PASHXXX"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            setTypeface(null, Typeface.BOLD)
-        })
-        root.addView(TextView(this).apply {
-            text = "${tr("catalog")} · ${tr("favorites").lowercase()} · ${tr("history").lowercase()}"
-            textSize = 15f
-            setTextColor(0xffaab7ca.toInt())
-            setPadding(0, dp(4), 0, dp(10))
-        })
-
-        searchField = EditText(this).apply {
-            hint = tr("search")
-            setSingleLine(true)
-            textSize = 16f
-            setTextColor(Color.WHITE)
-            setHintTextColor(0xff9aa8bc.toInt())
-            setPadding(dp(12), 0, dp(12), 0)
-            background = GradientDrawable().apply {
-                setColor(0xff182337.toInt())
-                cornerRadius = dp(8).toFloat()
-            }
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    searchQuery = s?.toString().orEmpty()
-                    renderCards()
-                }
-                override fun afterTextChanged(s: Editable?) = Unit
-            })
+        // Compact TV toolbar: history, refresh, PIN and language only.
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-        enableTvFocus(searchField)
-        root.addView(searchField, LinearLayout.LayoutParams(-1, dp(52)))
+        toolbar.addView(navButton("◷") { viewMode = "history"; renderCards() })
+        toolbar.addView(navButton("↻") { viewMode = "catalog"; loadSource() })
+        toolbar.addView(navButton("PIN") { showPinSettings() })
+        toolbar.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(48)))
 
-        val navigation = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        navigation.addView(navButton(tr("catalog")) { viewMode = "catalog"; renderCards() })
-        navigation.addView(navButton(tr("favorites")) { viewMode = "favorites"; renderCards() })
-        navigation.addView(navButton(tr("history")) { viewMode = "history"; renderCards() })
-        navigation.addView(navButton(tr("refresh")) { viewMode = "catalog"; loadSource() })
-        navigation.addView(navButton(tr("pin")) { showPinSettings() })
-        navigation.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
-        val navigationScroll = HorizontalScrollView(this).apply {
+        sourceContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val sourceScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isFocusable = false
-            addView(navigation)
+            addView(sourceContainer)
         }
-        root.addView(navigationScroll, LinearLayout.LayoutParams(-1, dp(54)))
-        root.addView(Button(this).apply {
-            text = tr("continue")
-            isAllCaps = false
-            textSize = 15f
-            stylePill(this, 0xff6750a4.toInt())
-            enableTvFocus(this)
-            setOnClickListener { showContinueWatching() }
-        }, LinearLayout.LayoutParams(-1, dp(46)).apply {
-            setMargins(dp(3), dp(2), dp(3), dp(5))
-        })
+        root.addView(sourceScroll, LinearLayout.LayoutParams(-1, dp(48)))
+        renderSources()
 
         categoryContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -282,7 +245,7 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         // Start directly in the XVideos catalogue; no source-selection screen is shown.
-        root.post { searchField.requestFocus() }
+        root.post { if (content.childCount > 0) content.getChildAt(0).requestFocus() }
         renderCards()
         loadSource()
     }
@@ -415,7 +378,7 @@ class MainActivity : Activity() {
         nextPageUrl = null
         categories = emptyList()
         catalog.entries.removeAll { it.value.sourceId == selected.id }
-        sourceStatus = tx("Загружаю каталог XVideos…")
+        sourceStatus = tx("Загрузка каталога…")
         renderCards()
         loadCatalogPage(currentCatalogUrl, append = false)
     }
@@ -441,7 +404,7 @@ class MainActivity : Activity() {
                     page.cards.forEach { catalog[it.pageUrl] = it }
                     nextPageUrl = page.nextPageUrl
                     if (page.categories.isNotEmpty()) categories = page.categories
-                    sourceStatus = "${tx("Загружено видео")}: ${catalog.values.count { it.sourceId == selected.id }}"
+                    sourceStatus = ""
                     persistLocalData()
                 } else {
                     val count = catalog.values.count { it.sourceId == selected.id }
@@ -460,15 +423,24 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun renderSources() {
+        if (!::sourceContainer.isInitialized) return
+        sourceContainer.removeAllViews()
+        AdultSources.all.forEach { source ->
+            sourceContainer.addView(navButton(source.name) {
+                if (selected.id != source.id) {
+                    selected = source
+                    viewMode = "catalog"
+                    renderSources()
+                    loadSource()
+                }
+            })
+        }
+    }
+
     private fun renderCategories() {
         if (!::categoryContainer.isInitialized) return
         categoryContainer.removeAllViews()
-        categoryContainer.addView(navButton(tx("Все видео")) {
-            currentCatalogUrl = selected.home
-            catalog.entries.removeAll { it.value.sourceId == selected.id }
-            nextPageUrl = null
-            loadCatalogPage(currentCatalogUrl, append = false)
-        })
         categories.forEach { (name, url) ->
             categoryContainer.addView(navButton(name) {
                 currentCatalogUrl = url
@@ -488,13 +460,7 @@ class MainActivity : Activity() {
             "history" -> history.mapNotNull { catalog[it] }
             else -> catalog.values.filter { it.sourceId == selected.id }
         }
-        val visible = base.filter { it.title.contains(searchQuery, ignoreCase = true) }
-        val heading = when (viewMode) {
-            "favorites" -> tr("favorites")
-            "history" -> tr("history")
-            else -> selected.name
-        }
-        content.addView(label("$heading · ${visible.size}"))
+        val visible = base
         if (viewMode == "catalog" && sourceStatus.isNotBlank()) {
             content.addView(label(sourceStatus))
         }
@@ -520,24 +486,8 @@ class MainActivity : Activity() {
                 setMargins(dp(7), dp(3), dp(7), dp(8))
             })
         }
-        if (viewMode == "catalog") {
-            content.addView(Button(this).apply {
-                text = tr("clear_cache")
-                isAllCaps = false
-                stylePill(this)
-                enableTvFocus(this)
-                setOnClickListener {
-                    posters.evictAll()
-                    Toast.makeText(this@MainActivity, tx("Кэш изображений очищен"), Toast.LENGTH_SHORT).show()
-                    renderCards()
-                }
-            }, LinearLayout.LayoutParams(-1, dp(44)).apply {
-                setMargins(dp(7), dp(2), dp(7), dp(6))
-            })
-        }
         if (visible.isEmpty()) {
             val message = when {
-                searchQuery.isNotBlank() -> tr("not_found")
                 viewMode == "favorites" -> tr("empty_favorites")
                 viewMode == "history" -> tr("empty_history")
                 else -> tr("empty_catalog")
