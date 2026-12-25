@@ -10,8 +10,10 @@
 - Category totals are not fabricated; current UI reports loaded video counts, pending reliable extraction of site-provided per-category totals.
 
 
-## 2026-12-25 — Compact Fire TV catalogue and experimental sources
+## 2026-12-25 — Compact Fire TV catalogue
 - Removed the non-working search UI and redundant navigation/continue-watching/status controls.
 - Added compact History, Refresh, PIN and language controls.
-- Added source switching for XVideos, XNXX and RedTube; XNXX and RedTube remain unverified experiments pending Fire TV testing.
+- Kept XVideos as the sole configured source; removed XNXX and RedTube after the user confirmed they do not work.
+- Removed the source selector from the home screen because only one source remains.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
+\n\n## 2026-12-25 — Single-source reliability fix\n- Restricted AdultSources to XVideos only.\n- Removed the source-selector row from the Fire TV toolbar.\n- Existing XVideos catalogue, pagination and playback implementation remain unchanged.\n
