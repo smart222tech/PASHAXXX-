@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     }
     private val prefs by lazy { getSharedPreferences("pasha_flix_data", MODE_PRIVATE) }
     private lateinit var content: LinearLayout
+    private lateinit var categoryContainer: LinearLayout
     private lateinit var searchField: EditText
     private val catalog = linkedMapOf<String, VideoCard>()
     private val favorites = linkedSetOf<String>()
@@ -37,7 +38,10 @@ class MainActivity : Activity() {
     private var viewMode = "catalog"
     private var searchQuery = ""
     private var sourceStatus = ""
-    private val sourceButtons = linkedMapOf<String, Button>()
+    private var nextPageUrl: String? = null
+    private var currentCatalogUrl = AdultSources.all.first().home
+    private var categories: List<Pair<String, String>> = emptyList()
+    private var loadingMore = false
 
     private fun tr(key: String) = AppLanguage.text(this, key)
     private fun tx(value: String) = AppLanguage.literal(this, value)
@@ -261,48 +265,24 @@ class MainActivity : Activity() {
             setMargins(dp(3), dp(2), dp(3), dp(5))
         })
 
-        sourceButtons.clear()
-        val tabs = LinearLayout(this).apply {
+        categoryContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        AdultSources.all.forEach { source ->
-            val button = Button(this).apply {
-                text = source.name
-                isAllCaps = false
-                stylePill(this, if (source.id == selected.id) 0xff7657d5.toInt() else 0xff26364f.toInt())
-                enableTvFocus(this)
-                setOnClickListener {
-                    selected = source
-                    sourceButtons.forEach { (id, tab) ->
-                        stylePill(tab, if (id == selected.id) 0xff7657d5.toInt() else 0xff26364f.toInt())
-                    }
-                    viewMode = "catalog"
-                    loadSource()
-                }
-            }
-            sourceButtons[source.id] = button
-            tabs.addView(button, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(52)
-            ).apply {
-                setMargins(dp(5), dp(3), dp(5), dp(5))
-            })
-            button.minWidth = dp(132)
-        }
-        val sourceScroll = HorizontalScrollView(this).apply {
+        val categoryScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isFocusable = false
-            addView(tabs)
+            addView(categoryContainer)
         }
-        root.addView(sourceScroll, LinearLayout.LayoutParams(-1, dp(60)))
+        root.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(58)))
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
-        // Give Fire TV users an obvious starting focus on the active source tab.
-        root.post { sourceButtons[selected.id]?.requestFocus() }
+        // Start directly in the XVideos catalogue; no source-selection screen is shown.
+        root.post { searchField.requestFocus() }
         renderCards()
         loadSource()
     }
@@ -431,60 +411,73 @@ class MainActivity : Activity() {
 
     private fun loadSource() {
         if (viewMode != "catalog") return
-        val sourceAtRequest = selected
-        sourceStatus = "${tr("connecting")} ${sourceAtRequest.name}…"
+        currentCatalogUrl = selected.home
+        nextPageUrl = null
+        categories = emptyList()
+        catalog.entries.removeAll { it.value.sourceId == selected.id }
+        sourceStatus = tx("Загружаю каталог XVideos…")
         renderCards()
+        loadCatalogPage(currentCatalogUrl, append = false)
+    }
+
+    private fun loadMore() {
+        val url = nextPageUrl ?: return
+        if (loadingMore) return
+        loadingMore = true
+        sourceStatus = tx("Загружаю следующую страницу…")
+        renderCards()
+        loadCatalogPage(url, append = true)
+    }
+
+    private fun loadCatalogPage(pageUrl: String, append: Boolean) {
+        val sourceAtRequest = selected
         worker.execute {
-            val result = loadSourceWithRetry(sourceAtRequest)
+            val result = runCatching { provider.loadPage(sourceAtRequest, pageUrl) }
             runOnUiThread {
                 if (selected.id != sourceAtRequest.id || viewMode != "catalog") return@runOnUiThread
-                val cards = result.getOrNull().orEmpty()
-                cards.forEach { catalog[it.pageUrl] = it }
-                if (result.isSuccess) {
-                    sourceStatus = "${tr("catalog_updated")} · ${cards.size}"
+                loadingMore = false
+                val page = result.getOrNull()
+                if (page != null) {
+                    page.cards.forEach { catalog[it.pageUrl] = it }
+                    nextPageUrl = page.nextPageUrl
+                    if (page.categories.isNotEmpty()) categories = page.categories
+                    sourceStatus = "${tx("Загружено видео")}: ${catalog.values.count { it.sourceId == selected.id }}"
                     persistLocalData()
                 } else {
-                    val cachedCount = catalog.values.count { it.sourceId == sourceAtRequest.id }
-                    sourceStatus = if (cachedCount > 0) {
-                        when (AppLanguage.current(this)) {
-                            "de" -> "Quelle konnte nicht aktualisiert werden. Gespeicherte Einträge: $cachedCount."
-                            "en" -> "Could not refresh source. Cached items: $cachedCount."
-                            else -> "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)."
-                        }
+                    val count = catalog.values.count { it.sourceId == selected.id }
+                    sourceStatus = if (count > 0) {
+                        "${tx("Не удалось загрузить страницу. Уже загружено")}: $count"
                     } else {
-                        tx("Источник временно недоступен. Повторите обновление позже.")
+                        tx("Каталог временно недоступен. Повторите обновление позже.")
                     }
                 }
+                renderCategories()
                 renderCards()
-                if (cards.isEmpty() && catalog.values.none { it.sourceId == selected.id }) {
-                    content.addView(label(
-                        result.exceptionOrNull()?.let { "Подробности: ${it.message}" }
-                            ?: "Карточки каталога не найдены. Проверьте подключение или доступность источника."
-                    ))
+                if (page == null && !append) {
+                    content.addView(label(result.exceptionOrNull()?.message ?: tx("Видео не найдены.")))
                 }
             }
         }
     }
 
-    private fun loadSourceWithRetry(source: VideoSource): Result<List<VideoCard>> {
-        var lastError: Throwable? = null
-        for (attempt in 1..3) {
-            val attemptResult = runCatching { provider.load(source) }
-            if (attemptResult.isSuccess) return attemptResult
-            val error = attemptResult.exceptionOrNull() ?: break
-            lastError = error
-            val httpStatus = (error as? org.jsoup.HttpStatusException)?.statusCode
-            val retryable = httpStatus == 429 || (httpStatus != null && httpStatus >= 500) ||
-                error is java.io.IOException
-            if (!retryable || attempt == 3) break
-            try {
-                Thread.sleep(700L * attempt)
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
-                break
-            }
+    private fun renderCategories() {
+        if (!::categoryContainer.isInitialized) return
+        categoryContainer.removeAllViews()
+        categoryContainer.addView(navButton(tx("Все видео")) {
+            currentCatalogUrl = selected.home
+            catalog.entries.removeAll { it.value.sourceId == selected.id }
+            nextPageUrl = null
+            loadCatalogPage(currentCatalogUrl, append = false)
+        })
+        categories.forEach { (name, url) ->
+            categoryContainer.addView(navButton(name) {
+                currentCatalogUrl = url
+                catalog.entries.removeAll { it.value.sourceId == selected.id }
+                nextPageUrl = null
+                sourceStatus = "${tx("Загружаю категорию")}: $name"
+                loadCatalogPage(url, append = false)
+            })
         }
-        return Result.failure(lastError ?: IllegalStateException("Не удалось загрузить каталог"))
     }
 
     private fun renderCards() {
@@ -563,6 +556,18 @@ class MainActivity : Activity() {
                 })
             }
             content.addView(row)
+        }
+        if (viewMode == "catalog" && nextPageUrl != null) {
+            content.addView(Button(this).apply {
+                text = if (loadingMore) tx("Загрузка…") else tx("Загрузить ещё видео")
+                isAllCaps = false
+                isEnabled = !loadingMore
+                stylePill(this, 0xff7657d5.toInt())
+                enableTvFocus(this)
+                setOnClickListener { loadMore() }
+            }, LinearLayout.LayoutParams(-1, dp(52)).apply {
+                setMargins(dp(7), dp(10), dp(7), dp(14))
+            })
         }
     }
 
