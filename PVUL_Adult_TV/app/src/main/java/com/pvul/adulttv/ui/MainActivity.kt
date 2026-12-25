@@ -209,16 +209,16 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        toolbar.addView(iconButton("◷", tr("history")) {
+        toolbar.addView(iconButton("◷", "History") {
             viewMode = "history"
             renderCards()
         })
-        toolbar.addView(iconButton("↻", tr("refresh")) {
+        toolbar.addView(iconButton("↻", "Refresh") {
             viewMode = "catalog"
             loadSource()
         })
-        toolbar.addView(iconButton("PIN", tr("parental_control")) { showPinSettings() })
-        toolbar.addView(iconButton("🌐", tr("language")) { showLanguagePicker(firstRun = false) })
+        toolbar.addView(iconButton("PIN", "PIN settings") { showPinSettings() })
+        toolbar.addView(iconButton("🌐", "Language") { showLanguagePicker(firstRun = false) })
 
         sourceContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -242,7 +242,8 @@ class MainActivity : Activity() {
             isFocusable = false
             addView(categoryContainer)
         }
-        root.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(40)))
+        categoryScroll.visibility = View.GONE
+        root.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(48)))
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
