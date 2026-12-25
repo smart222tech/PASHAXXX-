@@ -26,3 +26,10 @@
 - Kept XVideos as the only source; XNXX and RedTube were removed after the user confirmed they do not work.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
 \n\n## Follow-up fix — single source\n- Updated `AdultSources.all` to contain XVideos only.\n- Removed the now-redundant source selector from the home screen.\n- Build and Fire TV validation are pending; no successful APK is claimed yet.\n
+
+## 2026-12-25 — Final toolbar refinement
+- Removed the History button from the home toolbar.
+- Replaced the language globe with a clearly labelled `Language` button.
+- Kept the `PIN` label and increased its button width and text size.
+- Enlarged the Refresh arrow button for easier Fire TV remote selection.
+- XVideos-only catalogue and playback flow are unchanged.
