@@ -30,6 +30,8 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("pasha_flix_data", MODE_PRIVATE) }
     private lateinit var content: LinearLayout
     private lateinit var categoryContainer: LinearLayout
+    private lateinit var categoryScroll: HorizontalScrollView
+    private lateinit var sourceContainer: LinearLayout
     private val catalog = linkedMapOf<String, VideoCard>()
     private val favorites = linkedSetOf<String>()
     private val history = mutableListOf<String>()
@@ -400,8 +402,7 @@ class MainActivity : Activity() {
                     nextPageUrl = page.nextPageUrl
                     if (page.categories.isNotEmpty()) categories = page.categories
                     persistLocalData()
-                } else {
-                        }
+                }
                 renderCategories()
                 renderCards()
                 if (page == null && !append) {
