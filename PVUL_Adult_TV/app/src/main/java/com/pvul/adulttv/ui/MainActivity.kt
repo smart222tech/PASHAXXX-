@@ -229,7 +229,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val categoryScroll = HorizontalScrollView(this).apply {
+        categoryScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isFocusable = false
             addView(categoryContainer)
@@ -401,8 +401,7 @@ class MainActivity : Activity() {
                     if (page.categories.isNotEmpty()) categories = page.categories
                     persistLocalData()
                 } else {
-                    val count = catalog.values.count { it.sourceId == selected.id }
-                }
+                        }
                 renderCategories()
                 renderCards()
                 if (page == null && !append) {
@@ -416,7 +415,7 @@ class MainActivity : Activity() {
         if (!::sourceContainer.isInitialized) return
         sourceContainer.removeAllViews()
         AdultSources.all.forEach { source ->
-            sourceContainer.addView(navButton(source.name) {
+            sourceContainer.addView(navButton(if (selected.id == source.id) "• ${source.name}" else source.name) {
                 if (selected.id != source.id) {
                     selected = source
                     viewMode = "catalog"
@@ -430,6 +429,7 @@ class MainActivity : Activity() {
     private fun renderCategories() {
         if (!::categoryContainer.isInitialized) return
         categoryContainer.removeAllViews()
+        categoryScroll.visibility = if (categories.isEmpty()) View.GONE else View.VISIBLE
         categories.forEach { (name, url) ->
             categoryContainer.addView(navButton(name) {
                 currentCatalogUrl = url
