@@ -1,0 +1,91 @@
+package com.pvul.adulttv.ui
+
+import android.content.Context
+
+object AppLanguage {
+    private const val PREFS = "pasha_flix_data"
+    private const val KEY = "app_language"
+    private val dictionaries = mapOf(
+        "de" to mapOf(
+            "choose_language" to "Sprache auswählen",
+            "language_subtitle" to "Wähle die Sprache für PASHXXX",
+            "catalog" to "Katalog", "favorites" to "Favoriten", "history" to "Verlauf",
+            "refresh" to "Aktualisieren", "settings" to "Einstellungen",
+            "search" to "Titel suchen…", "continue" to "▶  Wiedergabe fortsetzen",
+            "pin" to "PIN", "source_loading" to "Verbinde mit",
+            "catalog_updated" to "Katalog aktualisiert",
+            "empty_favorites" to "Noch keine Favoriten. Füge Videos mit ☆ hinzu.",
+            "empty_history" to "Der Verlauf ist noch leer.",
+            "empty_catalog" to "Katalog leer. Quelle aktualisieren oder Verbindung prüfen.",
+            "not_found" to "Nichts gefunden.",
+            "clear_history" to "Wiedergabeverlauf löschen",
+            "clear_cache" to "Poster-Cache leeren",
+            "watch" to "Ansehen", "back" to "Zurück", "source" to "Quelle",
+            "add_favorite" to "☆ Zu Favoriten", "in_favorites" to "★ In Favoriten",
+            "remove_history" to "Aus Verlauf entfernen",
+            "parental_control" to "Kindersicherung", "enter_pin" to "PIN eingeben",
+            "wrong_pin" to "Falsche PIN", "exit" to "Beenden",
+            "age_message" to "Diese App ist ausschließlich für Erwachsene bestimmt. Mit dem Fortfahren bestätigst du, dass du mindestens 18 Jahre alt bist.",
+            "age_yes" to "Ich bin mindestens 18",
+            "language" to "Sprache ändern"
+        ),
+        "ru" to mapOf(
+            "choose_language" to "Выберите язык",
+            "language_subtitle" to "Выберите язык приложения PASHXXX",
+            "catalog" to "Каталог", "favorites" to "Избранное", "history" to "История",
+            "refresh" to "Обновить", "settings" to "Настройки",
+            "search" to "Поиск по названию…", "continue" to "▶  Продолжить просмотр",
+            "pin" to "PIN", "source_loading" to "Подключение к",
+            "catalog_updated" to "Каталог обновлён",
+            "empty_favorites" to "Пока нет избранных видео. Добавляйте их кнопкой ☆.",
+            "empty_history" to "История пока пуста.",
+            "empty_catalog" to "Каталог пуст. Обновите источник или проверьте подключение.",
+            "not_found" to "Ничего не найдено.",
+            "clear_history" to "Очистить историю просмотров",
+            "clear_cache" to "Очистить кэш постеров",
+            "watch" to "Смотреть", "back" to "Назад", "source" to "Источник",
+            "add_favorite" to "☆ В избранное", "in_favorites" to "★ В избранном",
+            "remove_history" to "Убрать из истории",
+            "parental_control" to "Родительский контроль", "enter_pin" to "Введите родительский PIN",
+            "wrong_pin" to "Неверный PIN", "exit" to "Выход",
+            "age_message" to "Это приложение предназначено только для совершеннолетних пользователей. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.",
+            "age_yes" to "Мне есть 18 лет",
+            "language" to "Изменить язык"
+        ),
+        "en" to mapOf(
+            "choose_language" to "Choose language",
+            "language_subtitle" to "Select the language for PASHXXX",
+            "catalog" to "Catalog", "favorites" to "Favorites", "history" to "History",
+            "refresh" to "Refresh", "settings" to "Settings",
+            "search" to "Search titles…", "continue" to "▶  Continue watching",
+            "pin" to "PIN", "source_loading" to "Connecting to",
+            "catalog_updated" to "Catalog updated",
+            "empty_favorites" to "No favorites yet. Add videos using ☆.",
+            "empty_history" to "Your viewing history is empty.",
+            "empty_catalog" to "Catalog is empty. Refresh the source or check your connection.",
+            "not_found" to "Nothing found.",
+            "clear_history" to "Clear viewing history",
+            "clear_cache" to "Clear poster cache",
+            "watch" to "Watch", "back" to "Back", "source" to "Source",
+            "add_favorite" to "☆ Add to favorites", "in_favorites" to "★ In favorites",
+            "remove_history" to "Remove from history",
+            "parental_control" to "Parental control", "enter_pin" to "Enter parental PIN",
+            "wrong_pin" to "Incorrect PIN", "exit" to "Exit",
+            "age_message" to "This app is intended for adults only. By continuing, you confirm that you are at least 18 years old.",
+            "age_yes" to "I am 18 or older",
+            "language" to "Change language"
+        )
+    )
+
+    fun current(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
+
+    fun save(context: Context, language: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, language).apply()
+    }
+
+    fun text(context: Context, key: String): String {
+        val language = current(context).ifBlank { "de" }
+        return dictionaries[language]?.get(key) ?: dictionaries["de"]?.get(key) ?: key
+    }
+}
