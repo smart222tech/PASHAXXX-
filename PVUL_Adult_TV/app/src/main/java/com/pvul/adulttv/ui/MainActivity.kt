@@ -301,6 +301,8 @@ class MainActivity : Activity() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        // Give Fire TV users an obvious starting focus on the active source tab.
+        root.post { sourceButtons[selected.id]?.requestFocus() }
         renderCards()
         loadSource()
     }
