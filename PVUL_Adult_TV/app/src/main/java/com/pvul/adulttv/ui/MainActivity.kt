@@ -326,6 +326,7 @@ class MainActivity : Activity() {
      * High-contrast focus treatment for Android TV / Fire TV remotes.
      * Foreground keeps the original button and card colors intact.
      */
+    // Shared focus styling is applied to every interactive element on the TV home screen.
     private fun enableTvFocus(view: View) {
         view.isFocusable = true
         view.isFocusableInTouchMode = false
