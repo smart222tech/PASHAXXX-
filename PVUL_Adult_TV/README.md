@@ -42,3 +42,8 @@ The project is being adapted toward TV catalogue patterns found in FlickTV. This
 - Added localized `load_more` and `loading_more` strings for German, Russian and English.
 - Replaced the hard-coded Russian pagination button text with the selected-language dictionary lookup.
 - The pagination action and XVideos page-loading behavior are unchanged.
+
+
+### Branding
+- Display name: **Xvideos by PVUL**.
+- Launcher icon selection: pending user choice from the ten-concept collage.
