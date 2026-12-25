@@ -554,7 +554,7 @@ class MainActivity : Activity() {
     private fun showDetails(card: VideoCard) {
         AlertDialog.Builder(this)
             .setTitle(card.title)
-            .setMessage("Источник: ${card.sourceName}\n\nПриложение сначала попробует открыть прямой MP4/HLS, а если он недоступен — загрузит штатный плеер сайта внутри PASHXXX.")
+            .setMessage("Источник: ${card.sourceName}\n\nЕсли страница открыто предоставляет MP4/HLS, видео запустится в Media3. В остальных случаях откроется официальный плеер сайта во встроенном WebView.")
             .setNegativeButton("Назад", null)
             .setNeutralButton(if (favorites.contains(card.pageUrl)) "Убрать из избранного" else "В избранное") { _, _ ->
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
@@ -584,30 +584,19 @@ class MainActivity : Activity() {
                             .putExtra("page_url", card.pageUrl)
                     )
                 } else {
-                    showSiteFallback(
-                        card,
-                        "Страница не предоставила приложению открытый прямой MP4/HLS-поток. Возможно, сайт использует встроенный плеер, JavaScript или защищённое воспроизведение."
-                    )
+                    openOfficialPlayback(card, detail?.first ?: card.title)
                 }
             }
         }
     }
 
-    private fun showSiteFallback(card: VideoCard, message: String) {
-        AlertDialog.Builder(this)
-            .setTitle(card.title)
-            .setMessage(
-                message + "\n\nМожно открыть оригинальную страницу во встроенном окне. " +
-                    "Воспроизведение, авторизация и ограничения остаются под контролем сайта."
-            )
-            .setNegativeButton("Закрыть", null)
-            .setPositiveButton("Открыть в PASHXXX") { _, _ ->
-                startActivity(
-                    android.content.Intent(this, OfficialPlaybackActivity::class.java)
-                        .putExtra(OfficialPlaybackActivity.EXTRA_URL, card.pageUrl)
-                        .putExtra(OfficialPlaybackActivity.EXTRA_TITLE, card.title)
-                )
-            }.show()
+    private fun openOfficialPlayback(card: VideoCard, resolvedTitle: String) {
+        startActivity(
+            android.content.Intent(this, OfficialPlaybackActivity::class.java)
+                .putExtra(OfficialPlaybackActivity.EXTRA_URL, card.pageUrl)
+                .putExtra(OfficialPlaybackActivity.EXTRA_TITLE, resolvedTitle)
+                .putExtra(OfficialPlaybackActivity.EXTRA_SOURCE_ID, card.sourceId)
+        )
     }
 
     private fun label(value: String) = TextView(this).apply {
