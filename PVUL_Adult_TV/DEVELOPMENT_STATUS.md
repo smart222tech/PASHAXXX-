@@ -1,18 +1,19 @@
 # Development Status
 
-## Current branch
+## Branch
 feature/pasha-flix-flicktv-base
 
-## Current state
-- Six sources are registered in the source selector.
-- Generic HTML catalogue parser supports common lazy-loaded and responsive poster attributes.
-- XVideos keeps its previously working embed route.
-- Pornhub now opens its official watch page because the forced embed route showed a black player in the user's test.
-- Other sources use official watch pages unless a public embed pattern is verified.
-- Fire TV remote cursor/navigation support remains in place.
-- Build and real-device validation are pending for this cycle.
+## Current implementation
+- XVideos is the only configured source.
+- App opens directly into the XVideos catalogue; provider-selection tabs are removed.
+- Public category/tag links are discovered from the loaded page and shown as remote-focusable buttons.
+- The catalogue parser no longer stops at 48 cards.
+- Public next-page links are detected and a Load More button requests the next page.
+- Cards are accumulated and deduplicated by video page URL.
+- Existing XVideos embed playback path is preserved.
 
-## Known validation gaps
-- XVideos poster extraction must be confirmed against current live markup.
-- Pornhub playback must be retested after the official-page change; WebView/device/site compatibility may still prevent playback.
-- Pornav.net, YouPorn, RedTube and Tube8 have not yet been confirmed on the user's Fire TV device.
+## Validation still required
+- Confirm pagination selector against live site markup; if no next link is exposed in the static response, additional site-specific page URL handling will be needed.
+- Confirm category link selector and whether category totals are present in public markup.
+- Confirm poster loading and multi-page browsing on Fire TV Stick 4K Max.
+- APK build and device validation are pending for this cycle.
