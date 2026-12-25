@@ -224,14 +224,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val sourceScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            isFocusable = false
-            addView(sourceContainer)
-        }
-        toolbar.addView(sourceScroll, LinearLayout.LayoutParams(0, dp(42), 1f))
+        // XVideos is the only supported source; hide the redundant source switcher.
         root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(46)))
-        renderSources()
 
         categoryContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
