@@ -40,3 +40,9 @@ feature/pasha-flix-flicktv-base
 - Added localized `load_more` and `loading_more` strings for German, Russian and English.
 - Replaced the hard-coded Russian pagination button text with the selected-language dictionary lookup.
 - The pagination action and XVideos page-loading behavior are unchanged.
+
+
+## 2026-12-25 — App rebrand
+- Updated the Android launcher/app label to `Xvideos by PVUL` in the main manifest.
+- The applicationId and playback implementation are unchanged.
+- Ten visual icon concepts were generated for user selection; the launcher icon asset is not replaced until a design is selected.
