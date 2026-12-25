@@ -394,7 +394,11 @@ class MainActivity : Activity() {
                 } else {
                     val cachedCount = catalog.values.count { it.sourceId == sourceAtRequest.id }
                     sourceStatus = if (cachedCount > 0) {
-                        tx("Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount).")
+                        when (AppLanguage.current(this)) {
+                            "de" -> "Quelle konnte nicht aktualisiert werden. Gespeicherte Einträge: $cachedCount."
+                            "en" -> "Could not refresh source. Cached items: $cachedCount."
+                            else -> "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)."
+                        }
                     } else {
                         tx("Источник временно недоступен. Повторите обновление позже.")
                     }
