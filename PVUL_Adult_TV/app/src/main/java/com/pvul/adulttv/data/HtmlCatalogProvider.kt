@@ -76,23 +76,8 @@ class HtmlCatalogProvider {
                 .findAll(json).forEach { add(it.groupValues[1]) }
         }
 
-        // Some pages serialize a public MP4/HLS URL into inline player configuration.
-        // Match only explicit media file extensions, not arbitrary URLs or DRM manifests.
-        val html = response.body()
-        val searchableHtml = html.replace("\\/", "/")
-        val mediaPattern = Regex(
-            """(?i)["'](?:file|src|url|contentUrl|videoUrl|hls|mp4)["']\s*:\s*["']((?:https?://|/)[^"'\s<>]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>]*)?)["']"""
-        )
-        mediaPattern.findAll(searchableHtml).take(30).forEach { match ->
-            add(match.groupValues[1].replace("&amp;", "&"))
-        }
-
-        // A final extension scan handles plain URL strings in the initial HTML payload.
-        Regex("""(?i)(https?://[^"'\s<>]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>]*)?)""")
-            .findAll(searchableHtml).take(30).forEach { match ->
-                add(match.groupValues[1].replace("&amp;", "&"))
-            }
-
+        // Do not inspect serialized player configuration or scrape arbitrary URLs.
+        // Only standard public media elements, Open Graph/Twitter metadata and JSON-LD above are accepted.
         return title to candidates.firstOrNull()
     }
 
