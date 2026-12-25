@@ -578,19 +578,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(5), dp(5), dp(3))
         }, LinearLayout.LayoutParams(-1, dp(46)))
-        val favoriteButton = Button(this).apply {
-            text = if (favorites.contains(card.pageUrl)) tr("in_favorites") else tr("add_favorite")
-            textSize = 11f
-            isAllCaps = false
-            stylePill(this, 0xff314764.toInt())
-            enableTvFocus(this)
-            setOnClickListener {
-                if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
-                persistLocalData()
-                renderCards()
-            }
-        }
-        cardRoot.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(42)))
         if (viewMode == "history") {
             cardRoot.addView(Button(this).apply {
                 text = tr("remove_history")
@@ -651,11 +638,6 @@ class MainActivity : Activity() {
             .setTitle(card.title)
             .setMessage("Источник: ${card.sourceName}\n\nЕсли страница открыто предоставляет MP4/HLS, видео запустится в Media3. В остальных случаях откроется официальный плеер сайта во встроенном WebView.")
             .setNegativeButton(tx("Назад"), null)
-            .setNeutralButton(if (favorites.contains(card.pageUrl)) tx("Убрать из избранного") else tx("В избранное")) { _, _ ->
-                if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
-                persistLocalData()
-                renderCards()
-            }
             .setPositiveButton(tr("watch")) { _, _ -> playCard(card) }
             .show()
     }
