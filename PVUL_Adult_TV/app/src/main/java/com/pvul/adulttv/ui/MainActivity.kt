@@ -204,16 +204,21 @@ class MainActivity : Activity() {
             setPadding(dp(30), dp(18), dp(30), dp(18))
             setBackgroundColor(Color.rgb(10, 14, 24))
         }
-        // Compact TV toolbar: history, refresh, PIN and language only.
+        // Single compact toolbar: utility icons and source selector share one row.
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        toolbar.addView(navButton(tr("history")) { viewMode = "history"; renderCards() })
-        toolbar.addView(navButton("↻") { viewMode = "catalog"; loadSource() })
-        toolbar.addView(navButton("PIN") { showPinSettings() })
-        toolbar.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
-        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(48)))
+        toolbar.addView(iconButton("◷", tr("history")) {
+            viewMode = "history"
+            renderCards()
+        })
+        toolbar.addView(iconButton("↻", tr("refresh")) {
+            viewMode = "catalog"
+            loadSource()
+        })
+        toolbar.addView(iconButton("PIN", tr("parental_control")) { showPinSettings() })
+        toolbar.addView(iconButton("🌐", tr("language")) { showLanguagePicker(firstRun = false) })
 
         sourceContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -224,7 +229,8 @@ class MainActivity : Activity() {
             isFocusable = false
             addView(sourceContainer)
         }
-        root.addView(sourceScroll, LinearLayout.LayoutParams(-1, dp(48)))
+        toolbar.addView(sourceScroll, LinearLayout.LayoutParams(0, dp(42), 1f))
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(46)))
         renderSources()
 
         categoryContainer = LinearLayout(this).apply {
@@ -236,7 +242,7 @@ class MainActivity : Activity() {
             isFocusable = false
             addView(categoryContainer)
         }
-        root.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(58)))
+        root.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(40)))
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -291,6 +297,27 @@ class MainActivity : Activity() {
                 .setDuration(140)
                 .start()
             focusedView.elevation = if (focused) dp(8).toFloat() else 0f
+        }
+    }
+
+    private fun iconButton(symbol: String, description: String, action: () -> Unit): Button {
+        return Button(this).apply {
+            text = symbol
+            contentDescription = description
+            isAllCaps = false
+            isFocusable = true
+            textSize = if (symbol == "PIN") 10f else 18f
+            minWidth = dp(42)
+            minimumWidth = dp(42)
+            minHeight = dp(40)
+            minimumHeight = dp(40)
+            setPadding(dp(4), 0, dp(4), 0)
+            stylePill(this)
+            enableTvFocus(this)
+            setOnClickListener { action() }
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(40)).apply {
+                setMargins(dp(2), dp(2), dp(2), dp(2))
+            }
         }
     }
 
@@ -416,12 +443,29 @@ class MainActivity : Activity() {
         if (!::sourceContainer.isInitialized) return
         sourceContainer.removeAllViews()
         AdultSources.all.forEach { source ->
-            sourceContainer.addView(navButton(if (selected.id == source.id) "• ${source.name}" else source.name) {
-                if (selected.id != source.id) {
-                    selected = source
-                    viewMode = "catalog"
-                    renderSources()
-                    loadSource()
+            sourceContainer.addView(Button(this).apply {
+                text = if (selected.id == source.id) "● ${source.name}" else source.name
+                contentDescription = source.name
+                isAllCaps = false
+                isFocusable = true
+                textSize = 11f
+                minWidth = dp(58)
+                minimumWidth = dp(58)
+                minHeight = dp(36)
+                minimumHeight = dp(36)
+                setPadding(dp(7), 0, dp(7), 0)
+                stylePill(this, if (selected.id == source.id) 0xff315f9d.toInt() else 0xff26364f.toInt())
+                enableTvFocus(this)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(36)).apply {
+                    setMargins(dp(2), dp(2), dp(2), dp(2))
+                }
+                setOnClickListener {
+                    if (selected.id != source.id) {
+                        selected = source
+                        viewMode = "catalog"
+                        renderSources()
+                        loadSource()
+                    }
                 }
             })
         }
