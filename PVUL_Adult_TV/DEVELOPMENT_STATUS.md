@@ -4,8 +4,8 @@
 feature/pasha-flix-flicktv-base
 
 ## Current implementation
-- XVideos is the known-working default; XNXX and RedTube are present as experimental alternatives, not verified playback sources.
-- App opens directly into the XVideos catalogue; compact source selection shares the toolbar row with utility icons.
+- XVideos is the only configured source. XNXX and RedTube have been removed.
+- App opens directly into the XVideos catalogue; the redundant source selector is removed.
 - Public category/tag links are discovered from the loaded page and shown as remote-focusable buttons.
 - The catalogue parser no longer stops at 48 cards.
 - Public next-page links are detected and a Load More button requests the next page.
@@ -24,5 +24,6 @@ feature/pasha-flix-flicktv-base
 ## 2026-12-25 — Compact Fire TV catalogue and experimental sources
 - Removed the non-working search UI and redundant navigation/continue-watching/status controls.
 - Added compact History, Refresh, PIN and language controls.
-- Added source switching for XVideos, XNXX and RedTube; XNXX and RedTube remain unverified experiments pending Fire TV testing.
+- Kept XVideos as the sole source; removed XNXX and RedTube after the user reported they do not work.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
+\n\n## Single-source reliability fix\n- AdultSources contains XVideos only.\n- The home toolbar no longer displays a source selector.\n- Existing XVideos playback and catalogue pagination are preserved.\n
