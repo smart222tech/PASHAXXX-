@@ -209,16 +209,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        toolbar.addView(iconButton("◷", "History") {
-            viewMode = "history"
-            renderCards()
-        })
-        toolbar.addView(iconButton("↻", "Refresh") {
+        toolbar.addView(iconButton("↻", "Refresh", widthDp = 60, textSizeSp = 25f) {
             viewMode = "catalog"
             loadSource()
         })
-        toolbar.addView(iconButton("PIN", "PIN settings") { showPinSettings() })
-        toolbar.addView(iconButton("🌐", "Language") { showLanguagePicker(firstRun = false) })
+        toolbar.addView(iconButton("PIN", "PIN settings", widthDp = 66, textSizeSp = 13f) { showPinSettings() })
+        toolbar.addView(iconButton("Language", "Language", widthDp = 104, textSizeSp = 12f) {
+            showLanguagePicker(firstRun = false)
+        })
 
         sourceContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -295,23 +293,29 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun iconButton(symbol: String, description: String, action: () -> Unit): Button {
+    private fun iconButton(
+        symbol: String,
+        description: String,
+        widthDp: Int = 44,
+        textSizeSp: Float = 18f,
+        action: () -> Unit
+    ): Button {
         return Button(this).apply {
             text = symbol
             contentDescription = description
             isAllCaps = false
             isFocusable = true
-            textSize = if (symbol == "PIN") 10f else 18f
-            minWidth = dp(42)
-            minimumWidth = dp(42)
+            textSize = textSizeSp
+            minWidth = dp(widthDp)
+            minimumWidth = dp(widthDp)
             minHeight = dp(40)
             minimumHeight = dp(40)
-            setPadding(dp(4), 0, dp(4), 0)
+            setPadding(dp(6), 0, dp(6), 0)
             stylePill(this)
             enableTvFocus(this)
             setOnClickListener { action() }
-            layoutParams = LinearLayout.LayoutParams(dp(44), dp(40)).apply {
-                setMargins(dp(2), dp(2), dp(2), dp(2))
+            layoutParams = LinearLayout.LayoutParams(dp(widthDp), dp(42)).apply {
+                setMargins(dp(3), dp(2), dp(3), dp(2))
             }
         }
     }
