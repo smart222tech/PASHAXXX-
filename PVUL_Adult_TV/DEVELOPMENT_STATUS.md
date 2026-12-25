@@ -4,13 +4,15 @@
 feature/pasha-flix-flicktv-base
 
 ## Current implementation
-- XVideos is the only configured source.
-- App opens directly into the XVideos catalogue; provider-selection tabs are removed.
+- XVideos is the known-working default; XNXX and RedTube are present as experimental alternatives, not verified playback sources.
+- App opens directly into the XVideos catalogue; compact source selection shares the toolbar row with utility icons.
 - Public category/tag links are discovered from the loaded page and shown as remote-focusable buttons.
 - The catalogue parser no longer stops at 48 cards.
 - Public next-page links are detected and a Load More button requests the next page.
 - Cards are accumulated and deduplicated by video page URL.
 - Existing XVideos embed playback path is preserved.
+
+- Toolbar controls are reduced to compact History, Refresh, PIN and language icons; search, Continue Watching, redundant navigation, status counters and cache-clear controls are not shown on the home screen.
 
 ## Validation still required
 - Confirm pagination selector against live site markup; if no next link is exposed in the static response, additional site-specific page URL handling will be needed.
