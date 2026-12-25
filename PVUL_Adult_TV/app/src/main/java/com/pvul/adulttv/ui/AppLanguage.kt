@@ -121,7 +121,6 @@ object AppLanguage {
             "Список продолжения будет очищен." to listOf("Die Liste zum Fortsetzen wird geleert.", "Список продолжения будет очищен.", "The continue-watching list will be cleared."),
             "Очистить" to listOf("Leeren", "Очистить", "Clear"),
             "Нет видео, которое можно продолжить" to listOf("Kein Video zum Fortsetzen", "Нет видео, которое можно продолжить", "No video to resume"),
-            "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)." to listOf("Quelle konnte nicht aktualisiert werden. Gespeicherte Einträge werden angezeigt ($cachedCount).", "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount).", "Could not refresh source. Showing cached items ($cachedCount)."),
             "Источник временно недоступен. Повторите обновление позже." to listOf("Quelle vorübergehend nicht verfügbar. Bitte später erneut versuchen.", "Источник временно недоступен. Повторите обновление позже.", "Source temporarily unavailable. Please try again later."),
             "Очистить историю?" to listOf("Verlauf löschen?", "Очистить историю?", "Clear history?"),
             "Все записи истории просмотров будут удалены. Избранное останется без изменений." to listOf("Der gesamte Wiedergabeverlauf wird gelöscht. Favoriten bleiben erhalten.", "Все записи истории просмотров будут удалены. Избранное останется без изменений.", "All viewing history entries will be deleted. Favorites will remain unchanged."),
