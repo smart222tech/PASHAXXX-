@@ -51,7 +51,7 @@ class MainActivity : Activity() {
     private fun continueStartup() {
         if (!getPreferences(0).getBoolean("age_confirmed", false)) {
             AlertDialog.Builder(this)
-                .setTitle("PASHXXX · 18+")
+                .setTitle(tr("age_title"))
                 .setMessage(tr("age_message"))
                 .setCancelable(false)
                 .setPositiveButton(tr("age_yes")) { _, _ ->
