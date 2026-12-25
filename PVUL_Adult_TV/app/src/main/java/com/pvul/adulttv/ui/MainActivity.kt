@@ -146,9 +146,14 @@ class MainActivity : Activity() {
                     item.optString("pageUrl"),
                     item.optString("posterUrl")
                 )
-                if (card.pageUrl.isNotBlank()) catalog[card.pageUrl] = card
+                if (card.pageUrl.isNotBlank() && AdultSources.all.any { it.id == card.sourceId }) {
+                    catalog[card.pageUrl] = card
+                }
             }
         }
+        // Remove saved entries from sources that are no longer part of the app.
+        favorites.retainAll(catalog.keys)
+        history.retainAll(catalog.keys)
     }
 
     private fun persistLocalData() {
