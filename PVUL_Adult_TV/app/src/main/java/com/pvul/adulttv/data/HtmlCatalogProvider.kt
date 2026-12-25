@@ -16,7 +16,6 @@ data class VideoSource(val id: String, val name: String, val home: String)
 
 object AdultSources {
     val all = listOf(
-        VideoSource("pornav", "PornAv", "https://pornav.net/"),
         VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"),
         VideoSource("pornhub", "Pornhub", "https://www.pornhub.com/")
     )
