@@ -30,14 +30,11 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("pasha_flix_data", MODE_PRIVATE) }
     private lateinit var content: LinearLayout
     private lateinit var categoryContainer: LinearLayout
-    private lateinit var searchField: EditText
     private val catalog = linkedMapOf<String, VideoCard>()
     private val favorites = linkedSetOf<String>()
     private val history = mutableListOf<String>()
     private var selected = AdultSources.all.first()
     private var viewMode = "catalog"
-    private var searchQuery = ""
-    private var sourceStatus = ""
     private var nextPageUrl: String? = null
     private var currentCatalogUrl = AdultSources.all.first().home
     private var categories: List<Pair<String, String>> = emptyList()
@@ -378,7 +375,6 @@ class MainActivity : Activity() {
         nextPageUrl = null
         categories = emptyList()
         catalog.entries.removeAll { it.value.sourceId == selected.id }
-        sourceStatus = tx("Загрузка каталога…")
         renderCards()
         loadCatalogPage(currentCatalogUrl, append = false)
     }
@@ -387,7 +383,6 @@ class MainActivity : Activity() {
         val url = nextPageUrl ?: return
         if (loadingMore) return
         loadingMore = true
-        sourceStatus = tx("Загружаю следующую страницу…")
         renderCards()
         loadCatalogPage(url, append = true)
     }
@@ -404,15 +399,9 @@ class MainActivity : Activity() {
                     page.cards.forEach { catalog[it.pageUrl] = it }
                     nextPageUrl = page.nextPageUrl
                     if (page.categories.isNotEmpty()) categories = page.categories
-                    sourceStatus = ""
                     persistLocalData()
                 } else {
                     val count = catalog.values.count { it.sourceId == selected.id }
-                    sourceStatus = if (count > 0) {
-                        "${tx("Не удалось загрузить страницу. Уже загружено")}: $count"
-                    } else {
-                        tx("Каталог временно недоступен. Повторите обновление позже.")
-                    }
                 }
                 renderCategories()
                 renderCards()
@@ -446,7 +435,6 @@ class MainActivity : Activity() {
                 currentCatalogUrl = url
                 catalog.entries.removeAll { it.value.sourceId == selected.id }
                 nextPageUrl = null
-                sourceStatus = "${tx("Загружаю категорию")}: $name"
                 loadCatalogPage(url, append = false)
             })
         }
@@ -461,9 +449,6 @@ class MainActivity : Activity() {
             else -> catalog.values.filter { it.sourceId == selected.id }
         }
         val visible = base
-        if (viewMode == "catalog" && sourceStatus.isNotBlank()) {
-            content.addView(label(sourceStatus))
-        }
         if (viewMode == "history" && history.isNotEmpty()) {
             content.addView(Button(this).apply {
                 text = tr("clear_history")
