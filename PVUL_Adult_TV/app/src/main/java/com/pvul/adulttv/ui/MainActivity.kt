@@ -538,7 +538,7 @@ class MainActivity : Activity() {
         }
         if (viewMode == "catalog" && nextPageUrl != null) {
             content.addView(Button(this).apply {
-                text = if (loadingMore) tx("Загрузка…") else tx("Загрузить ещё видео")
+                text = if (loadingMore) tr("loading_more") else tr("load_more")
                 isAllCaps = false
                 isEnabled = !loadingMore
                 stylePill(this, 0xff7657d5.toInt())
