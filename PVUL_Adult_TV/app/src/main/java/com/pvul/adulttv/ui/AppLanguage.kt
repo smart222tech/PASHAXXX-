@@ -8,6 +8,7 @@ object AppLanguage {
     private val dictionaries = mapOf(
         "de" to mapOf(
             "choose_language" to "Sprache auswählen",
+            "age_title" to "PASHXXX · 18+",
             "language_subtitle" to "Wähle die Sprache für PASHXXX",
             "catalog" to "Katalog", "favorites" to "Favoriten", "history" to "Verlauf",
             "refresh" to "Aktualisieren", "settings" to "Einstellungen",
@@ -35,6 +36,7 @@ object AppLanguage {
         ),
         "ru" to mapOf(
             "choose_language" to "Выберите язык",
+            "age_title" to "PASHXXX · 18+",
             "language_subtitle" to "Выберите язык приложения PASHXXX",
             "catalog" to "Каталог", "favorites" to "Избранное", "history" to "История",
             "refresh" to "Обновить", "settings" to "Настройки",
@@ -62,6 +64,7 @@ object AppLanguage {
         ),
         "en" to mapOf(
             "choose_language" to "Choose language",
+            "age_title" to "PASHXXX · 18+",
             "language_subtitle" to "Select the language for PASHXXX",
             "catalog" to "Catalog", "favorites" to "Favorites", "history" to "History",
             "refresh" to "Refresh", "settings" to "Settings",
