@@ -209,7 +209,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        toolbar.addView(navButton("◷") { viewMode = "history"; renderCards() })
+        toolbar.addView(navButton(tr("history")) { viewMode = "history"; renderCards() })
         toolbar.addView(navButton("↻") { viewMode = "catalog"; loadSource() })
         toolbar.addView(navButton("PIN") { showPinSettings() })
         toolbar.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
