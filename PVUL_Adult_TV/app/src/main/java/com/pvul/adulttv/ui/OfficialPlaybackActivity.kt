@@ -357,15 +357,10 @@ class OfficialPlaybackActivity : Activity() {
             val host = uri.host?.lowercase().orEmpty()
             val path = uri.path.orEmpty()
 
-            if (sourceId == "pornhub" && (host == "pornhub.com" || host.endsWith(".pornhub.com"))) {
-                val viewKey = uri.getQueryParameter("viewkey")
-                    ?: Regex("/embed/([a-z0-9]+)", RegexOption.IGNORE_CASE)
-                        .find(path)?.groupValues?.getOrNull(1)
-                if (!viewKey.isNullOrBlank() && viewKey.matches(Regex("[a-zA-Z0-9]+"))) {
-                    return "https://www.pornhub.com/embed/$viewKey"
-                }
-            }
-
+            // Keep Pornhub on its official watch page. The forced /embed route
+            // produced a black player on tested Android TV WebView devices.
+            // Let the site's own page initialize its supported player and session.
+            
             if (sourceId == "xvideos" &&
                 (host == "xvideos.com" || host.endsWith(".xvideos.com"))
             ) {
@@ -376,7 +371,7 @@ class OfficialPlaybackActivity : Activity() {
                 }
             }
 
-            // PornAv has no verified public embed pattern in this project; use its own page.
+            // New/unknown sources stay on their official watch page.
             return pageUrl
         }
     }
