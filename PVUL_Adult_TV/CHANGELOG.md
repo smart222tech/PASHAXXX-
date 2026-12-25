@@ -1,9 +1,10 @@
 # Changelog
 
-## 2026-12-25 — Source expansion and playback compatibility
-- Added Pornav.net, YouPorn, RedTube and Tube8 alongside XVideos and Pornhub.
-- Improved lazy poster URL selection, prioritizing data-src/data-original/data-thumb before placeholder src.
-- Added more responsive image source attributes and protocol-relative poster URL normalization.
-- Changed Pornhub playback to open its official watch page instead of forcing the embed route that displayed a black player.
-- Kept XVideos on its previously working embed route.
-- No DRM, authentication, age-gate, paywall or regional restrictions are bypassed.
+## 2026-12-25 — XVideos-only TV catalogue
+- Removed Pornhub, Pornav.net, YouPorn, RedTube and Tube8 from the configured source list.
+- Removed source-selection tabs; the app starts directly in XVideos.
+- Added discovery of category/tag links exposed in the public XVideos page markup.
+- Added next-page URL discovery and a Fire TV-friendly Load More control.
+- Removed the parser's 48-card hard stop so each loaded page can contribute all matching cards.
+- Kept the known-working XVideos embed playback path unchanged.
+- Category totals are not fabricated; current UI reports loaded video counts, pending reliable extraction of site-provided per-category totals.
