@@ -13,16 +13,14 @@ data class VideoCard(
 )
 
 data class VideoSource(val id: String, val name: String, val home: String)
+data class CatalogPage(
+    val cards: List<VideoCard>,
+    val nextPageUrl: String?,
+    val categories: List<Pair<String, String>>
+)
 
 object AdultSources {
-    val all = listOf(
-        VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"),
-        VideoSource("pornhub", "Pornhub", "https://www.pornhub.com/"),
-        VideoSource("pornav", "Pornav", "https://pornav.net/"),
-        VideoSource("youporn", "YouPorn", "https://www.youporn.com/"),
-        VideoSource("redtube", "RedTube", "https://www.redtube.com/"),
-        VideoSource("tube8", "Tube8", "https://www.tube8.com/")
-    )
+    val all = listOf(VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"))
 }
 
 /**
@@ -30,14 +28,32 @@ object AdultSources {
  * It does not execute site scripts, authenticate, decrypt, or bypass access controls.
  */
 class HtmlCatalogProvider {
-    fun load(source: VideoSource): List<VideoCard> {
-        val doc = Jsoup.connect(source.home)
+    fun load(source: VideoSource): List<VideoCard> = loadPage(source, source.home).cards
+
+    fun loadPage(source: VideoSource, pageUrl: String): CatalogPage {
+        val doc = Jsoup.connect(pageUrl)
             .userAgent(USER_AGENT)
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             .timeout(22000)
             .followRedirects(true)
             .get()
-        return cards(source, doc)
+        val next = doc.selectFirst("a[rel=next], .pagination a.next, a.next-page, a[aria-label*=Next], a[title*=Next]")
+            ?.absUrl("href")?.takeIf { it.startsWith("https://") && it != pageUrl }
+            ?: doc.select("a[href]").firstOrNull { a ->
+                val text = a.text().trim().lowercase()
+                (text == "next" || text == ">" || text == "»" || text == "suivant") &&
+                    a.absUrl("href").startsWith("https://")
+            }?.absUrl("href")?.takeIf { it != pageUrl }
+        val categories = doc.select("a[href]").mapNotNull { a ->
+            val label = a.text().trim()
+            val href = a.absUrl("href")
+            val path = runCatching { URI(href).path.orEmpty() }.getOrDefault("")
+            if (label.isNotBlank() && href.startsWith("https://") &&
+                URI(source.home).host == URI(href).host &&
+                (path.contains("/tags/") || path.contains("/categories/") || a.hasClass("tag"))
+            ) label.take(28) to href else null
+        }.distinctBy { it.second }.take(30)
+        return CatalogPage(cards(source, doc), next, categories)
     }
 
     fun loadDetail(card: VideoCard): Pair<String, String?> {
@@ -144,7 +160,6 @@ class HtmlCatalogProvider {
             val sameHost = runCatching { URI(href).host == URI(source.home).host }.getOrDefault(false)
             if (!sameHost || href == source.home || href.contains("login") || href.contains("signup")) continue
             found.putIfAbsent(href, VideoCard(source.id, source.name, title.trim(), href, poster))
-            if (found.size >= 48) break
         }
         return found.values.toList()
     }
