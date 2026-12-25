@@ -242,7 +242,11 @@ class MainActivity : Activity() {
         navigation.addView(navButton(tr("refresh")) { viewMode = "catalog"; loadSource() })
         navigation.addView(navButton(tr("pin")) { showPinSettings() })
         navigation.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
-        root.addView(navigation)
+        val navigationScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(navigation)
+        }
+        root.addView(navigationScroll, LinearLayout.LayoutParams(-1, dp(54)))
         root.addView(Button(this).apply {
             text = tr("continue")
             isAllCaps = false
@@ -303,9 +307,10 @@ class MainActivity : Activity() {
             isFocusable = true
             stylePill(this)
             setOnClickListener { action() }
-            layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)).apply {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
             }
+            minWidth = dp(76)
         }
     }
 
@@ -508,7 +513,7 @@ class MainActivity : Activity() {
             isFocusableInTouchMode = true
             background = GradientDrawable().apply {
                 setColor(0xff182337.toInt())
-                cornerRadius = dp(10).toFloat()
+                cornerRadius = dp(16).toFloat()
             }
             setPadding(dp(7), dp(7), dp(7), dp(7))
             setOnClickListener { showDetails(card) }
@@ -535,6 +540,7 @@ class MainActivity : Activity() {
             text = if (favorites.contains(card.pageUrl)) tr("in_favorites") else tr("add_favorite")
             textSize = 11f
             isAllCaps = false
+            stylePill(this, 0xff314764.toInt())
             setOnClickListener {
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
                 persistLocalData()
