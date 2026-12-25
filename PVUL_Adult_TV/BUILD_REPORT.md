@@ -1,20 +1,20 @@
 # Build Report
 
-## Cycle: 2026-12-25 — Source expansion and playback adjustments
+## Cycle: 2026-12-25 — XVideos-only TV catalogue
 
 ### Changes
-- Registered six sources: XVideos, Pornhub, Pornav.net, YouPorn, RedTube and Tube8.
-- Improved lazy-loaded and responsive poster URL extraction.
-- Removed the forced Pornhub embed conversion and retained the official watch page.
-- Preserved the working XVideos embed behavior.
+- Removed all sources except XVideos and removed provider tabs.
+- App now starts directly in the XVideos catalogue.
+- Added category/tag link discovery from page markup.
+- Added public next-page link detection and a Load More control.
+- Removed the 48-card parser cap; video cards remain deduplicated by page URL.
+- Preserved the known-working XVideos embed playback path.
 
 ### Verification
-- GitHub source updates completed on branch feature/pasha-flix-flicktv-base.
-- Android build has not yet been run for this cycle.
-- Fire TV Stick 4K Max device tests have not yet been performed.
-- No claim is made that the four new sources or the Pornhub playback fix are confirmed working until on-device testing.
+- GitHub source changes committed to feature/pasha-flix-flicktv-base.
+- No Android build result or Fire TV device test has been confirmed yet.
+- Category totals are intentionally not guessed. The app can show loaded-card totals; exact per-category totals require finding an exposed count in live markup.
 
 ### Next
-- Run GitHub Actions APK build.
-- Install on Fire TV and test all six sources one by one.
-- Record catalogue, poster, playback, audio and remote-control results.
+- Check GitHub Actions build.
+- Test initial catalogue, next page, category navigation, poster display and video playback on Fire TV Stick 4K Max.
