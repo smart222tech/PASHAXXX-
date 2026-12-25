@@ -2,9 +2,13 @@ package com.pvul.adulttv.ui
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
@@ -32,6 +36,10 @@ class OfficialPlaybackActivity : Activity() {
     private var originalPageUrl: String = ""
     private var embedAttempt = false
     private var originalFallbackUsed = false
+    private lateinit var remoteCursor: RemoteCursorView
+    private var cursorX = 0f
+    private var cursorY = 0f
+    private var cursorInitialized = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,9 +149,125 @@ class OfficialPlaybackActivity : Activity() {
             isFocusable = true
             setOnClickListener { finish() }
         }
+        topBar.isFocusable = false
+        topBar.text = "‹  НАЗАД     ПУЛЬТ: стрелки — курсор · OK — нажать"
         root.addView(topBar, FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+
+        // TV remote pointer: DPAD moves the cursor and OK sends a normal tap to the WebView.
+        remoteCursor = RemoteCursorView().apply {
+            isClickable = false
+            isFocusable = false
+            visibility = View.INVISIBLE
+        }
+        val cursorSize = dp(38)
+        root.addView(remoteCursor, FrameLayout.LayoutParams(cursorSize, cursorSize))
+        root.isFocusableInTouchMode = true
+        root.requestFocus()
+
         setContentView(root)
         webView.loadUrl(playbackUrl)
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    private fun moveRemoteCursor(keyCode: Int, repeatCount: Int) {
+        if (!::root.isInitialized || root.width <= 0 || root.height <= 0) return
+        val step = dp(if (repeatCount > 5) 52 else 34).toFloat()
+        if (!cursorInitialized) {
+            cursorX = root.width / 2f
+            val top = if (topBar.visibility == View.VISIBLE) topBar.bottom else 0
+            cursorY = top + (root.height - top) / 2f
+            cursorInitialized = true
+        }
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> cursorX -= step
+            KeyEvent.KEYCODE_DPAD_RIGHT -> cursorX += step
+            KeyEvent.KEYCODE_DPAD_UP -> cursorY -= step
+            KeyEvent.KEYCODE_DPAD_DOWN -> cursorY += step
+        }
+        val half = dp(19).toFloat()
+        val minY = (if (topBar.visibility == View.VISIBLE) topBar.bottom else 0) + half
+        cursorX = cursorX.coerceIn(half, root.width - half)
+        cursorY = cursorY.coerceIn(minY, root.height - half)
+        remoteCursor.visibility = View.VISIBLE
+        remoteCursor.x = cursorX - half
+        remoteCursor.y = cursorY - half
+    }
+
+    private fun clickAtRemoteCursor() {
+        if (!::root.isInitialized || root.width <= 0 || root.height <= 0) return
+        if (!cursorInitialized) {
+            cursorX = root.width / 2f
+            cursorY = root.height / 2f
+            cursorInitialized = true
+        }
+        remoteCursor.visibility = View.INVISIBLE
+        val now = android.os.SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, cursorX, cursorY, 0)
+        val up = MotionEvent.obtain(now, now + 65, MotionEvent.ACTION_UP, cursorX, cursorY, 0)
+        try {
+            root.dispatchTouchEvent(down)
+            root.dispatchTouchEvent(up)
+        } finally {
+            down.recycle()
+            up.recycle()
+            remoteCursor.visibility = View.VISIBLE
+            val half = dp(19).toFloat()
+            remoteCursor.x = cursorX - half
+            remoteCursor.y = cursorY - half
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val direction = event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+            event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+            event.keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+            event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+        val confirm = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+            event.keyCode == KeyEvent.KEYCODE_ENTER ||
+            event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+        if (direction || confirm) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (direction) moveRemoteCursor(event.keyCode, event.repeatCount)
+                else if (event.repeatCount == 0) clickAtRemoteCursor()
+            }
+            return true
+        }
+        if (event.keyCode == KeyEvent.KEYCODE_MENU && event.action == KeyEvent.ACTION_DOWN) {
+            if (::remoteCursor.isInitialized) {
+                remoteCursor.visibility =
+                    if (remoteCursor.visibility == View.VISIBLE) View.INVISIBLE else View.VISIBLE
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private inner class RemoteCursorView : View(this@OfficialPlaybackActivity) {
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+            setShadowLayer(dp(4).toFloat(), 0f, 0f, Color.BLACK)
+        }
+        private val center = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xffffcc33.toInt()
+            style = Paint.Style.FILL
+            setShadowLayer(dp(3).toFloat(), 0f, 0f, Color.BLACK)
+        }
+
+        init {
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            canvas.drawCircle(cx, cy, dp(12).toFloat(), ring)
+            canvas.drawCircle(cx, cy, dp(3).toFloat(), center)
+        }
     }
 
     private fun fallbackToOriginalPage() {
