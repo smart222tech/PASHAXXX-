@@ -43,3 +43,11 @@
 - The existing manifest resource reference `@drawable/ic_pvul` is preserved; Android resolves the JPEG drawable by resource name.
 - App display name remains `Xvideos by PVUL`; applicationId and playback code are unchanged.
 - Final APK build and Fire TV launcher verification are pending.
+
+
+## 2026-12-25 — Launcher icon safe area and favorites UI removal
+- Added `ic_pvul_safe.xml`, an inset drawable that scales the selected red chrome X artwork inward to prevent edge clipping in launchers that apply icon masks.
+- Updated the application icon reference to the safe-inset drawable; the original artwork remains unchanged.
+- Removed the per-card Add to Favorites button and the Favorites action from the video details dialog because the feature is not used in the current single-purpose catalogue UI.
+- Kept XVideos catalogue, playback, language, PIN and refresh behavior unchanged.
+- Build and Fire TV launcher visual validation are pending.
