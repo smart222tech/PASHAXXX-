@@ -54,7 +54,6 @@ class MainActivity : Activity() {
                 .setTitle("PASHXXX · 18+")
                 .setMessage(tr("age_message"))
                 .setCancelable(false)
-                .setNegativeButton(tr("exit")) { _, _ -> finish() }
                 .setPositiveButton(tr("age_yes")) { _, _ ->
                     getPreferences(0).edit().putBoolean("age_confirmed", true).apply()
                     showHome()
@@ -65,10 +64,10 @@ class MainActivity : Activity() {
     }
 
     private fun showLanguagePicker(firstRun: Boolean) {
-        val languages = arrayOf("🇩🇪  Deutsch", "🇷🇺  Русский", "🇬🇧  English")
+        // First launch: show only the three language names, without a translated
+        // heading or subtitle. The selected language controls every next screen.
+        val languages = arrayOf("Deutsch", "Русский", "English")
         AlertDialog.Builder(this)
-            .setTitle(tr("choose_language"))
-            .setMessage(tr("language_subtitle"))
             .setItems(languages) { _, which ->
                 AppLanguage.save(this, arrayOf("de", "ru", "en")[which])
                 if (firstRun) continueStartup() else showHome()
