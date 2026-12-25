@@ -207,7 +207,7 @@ class OfficialPlaybackActivity : Activity() {
             webView.clearHistory()
             webView.removeAllViews()
             webView.webChromeClient = null
-            webView.webViewClient = null
+            webView.webViewClient = WebViewClient()
             (webView.parent as? android.view.ViewGroup)?.removeView(webView)
             webView.destroy()
         }
