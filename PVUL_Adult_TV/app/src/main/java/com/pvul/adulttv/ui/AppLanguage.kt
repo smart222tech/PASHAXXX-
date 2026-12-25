@@ -27,7 +27,11 @@ object AppLanguage {
             "wrong_pin" to "Falsche PIN", "exit" to "Beenden",
             "age_message" to "Diese App ist ausschließlich für Erwachsene bestimmt. Mit dem Fortfahren bestätigst du, dass du mindestens 18 Jahre alt bist.",
             "age_yes" to "Ich bin mindestens 18",
-            "language" to "Sprache ändern"
+            "language" to "Sprache ändern",
+            "connecting" to "Verbinde mit", "playback_error" to "Wiedergabe fehlgeschlagen",
+            "playback_error_message" to "Der Stream ist möglicherweise nicht direkt verfügbar, erfordert eine Anmeldung oder verwendet einen nicht unterstützten Schutz. Du kannst es erneut versuchen oder die Originalseite öffnen.",
+            "close" to "Schließen", "retry" to "Erneut versuchen", "open_site" to "Auf Website öffnen",
+            "invalid_url" to "Ungültige Seitenadresse", "remote_help" to "‹  ZURÜCK     FERNBEDIENUNG: Pfeile bewegen den Cursor · OK klicken"
         ),
         "ru" to mapOf(
             "choose_language" to "Выберите язык",
@@ -50,7 +54,11 @@ object AppLanguage {
             "wrong_pin" to "Неверный PIN", "exit" to "Выход",
             "age_message" to "Это приложение предназначено только для совершеннолетних пользователей. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.",
             "age_yes" to "Мне есть 18 лет",
-            "language" to "Изменить язык"
+            "language" to "Изменить язык",
+            "connecting" to "Подключение к", "playback_error" to "Не удалось воспроизвести",
+            "playback_error_message" to "Поток может быть недоступен напрямую, требовать авторизации или использовать неподдерживаемую защиту. Можно повторить запрос или открыть оригинальную страницу сайта.",
+            "close" to "Закрыть", "retry" to "Повторить", "open_site" to "Открыть на сайте",
+            "invalid_url" to "Некорректный адрес страницы", "remote_help" to "‹  НАЗАД     ПУЛЬТ: стрелки — курсор · OK — нажать"
         ),
         "en" to mapOf(
             "choose_language" to "Choose language",
@@ -73,7 +81,11 @@ object AppLanguage {
             "wrong_pin" to "Incorrect PIN", "exit" to "Exit",
             "age_message" to "This app is intended for adults only. By continuing, you confirm that you are at least 18 years old.",
             "age_yes" to "I am 18 or older",
-            "language" to "Change language"
+            "language" to "Change language",
+            "connecting" to "Connecting to", "playback_error" to "Playback failed",
+            "playback_error_message" to "The stream may be unavailable directly, require sign-in, or use unsupported protection. You can retry or open the original website.",
+            "close" to "Close", "retry" to "Retry", "open_site" to "Open website",
+            "invalid_url" to "Invalid page address", "remote_help" to "‹  BACK     REMOTE: arrows move cursor · OK to click"
         )
     )
 
