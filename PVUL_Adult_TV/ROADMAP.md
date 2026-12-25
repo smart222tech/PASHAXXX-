@@ -38,3 +38,10 @@
 - Updated the Android launcher/app label to `Xvideos by PVUL` in the main manifest.
 - The applicationId and playback implementation are unchanged.
 - Ten visual icon concepts were generated for user selection; the launcher icon asset is not replaced until a design is selected.
+
+
+## 2026-12-25 — Selected launcher icon integrated
+- Replaced the previous `ic_pvul.png` resource with the selected glossy red chrome X icon as `drawable-nodpi/ic_pvul.jpg`.
+- The existing manifest resource reference `@drawable/ic_pvul` is preserved; Android resolves the JPEG drawable by resource name.
+- App display name remains `Xvideos by PVUL`; applicationId and playback code are unchanged.
+- Final APK build and Fire TV launcher verification are pending.
