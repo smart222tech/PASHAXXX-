@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private var viewMode = "catalog"
     private var searchQuery = ""
     private var sourceStatus = ""
+    private val sourceButtons = linkedMapOf<String, Button>()
 
     private fun tr(key: String) = AppLanguage.text(this, key)
     private fun tx(value: String) = AppLanguage.literal(this, value)
@@ -233,7 +234,8 @@ class MainActivity : Activity() {
                 override fun afterTextChanged(s: Editable?) = Unit
             })
         }
-        root.addView(searchField, LinearLayout.LayoutParams(-1, dp(48)))
+        enableTvFocus(searchField)
+        root.addView(searchField, LinearLayout.LayoutParams(-1, dp(52)))
 
         val navigation = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         navigation.addView(navButton(tr("catalog")) { viewMode = "catalog"; renderCards() })
@@ -244,6 +246,7 @@ class MainActivity : Activity() {
         navigation.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
         val navigationScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
+            isFocusable = false
             addView(navigation)
         }
         root.addView(navigationScroll, LinearLayout.LayoutParams(-1, dp(54)))
@@ -252,29 +255,46 @@ class MainActivity : Activity() {
             isAllCaps = false
             textSize = 15f
             stylePill(this, 0xff6750a4.toInt())
+            enableTvFocus(this)
             setOnClickListener { showContinueWatching() }
         }, LinearLayout.LayoutParams(-1, dp(46)).apply {
             setMargins(dp(3), dp(2), dp(3), dp(5))
         })
 
-        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        sourceButtons.clear()
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         AdultSources.all.forEach { source ->
             val button = Button(this).apply {
                 text = source.name
                 isAllCaps = false
-                isFocusable = true
-                stylePill(this, if (source.id == selected.id) 0xff6750a4.toInt() else 0xff26364f.toInt())
+                stylePill(this, if (source.id == selected.id) 0xff7657d5.toInt() else 0xff26364f.toInt())
+                enableTvFocus(this)
                 setOnClickListener {
                     selected = source
+                    sourceButtons.forEach { (id, tab) ->
+                        stylePill(tab, if (id == selected.id) 0xff7657d5.toInt() else 0xff26364f.toInt())
+                    }
                     viewMode = "catalog"
                     loadSource()
                 }
             }
-            tabs.addView(button, LinearLayout.LayoutParams(0, dp(50), 1f).apply {
-                setMargins(dp(3), dp(3), dp(3), dp(5))
+            sourceButtons[source.id] = button
+            tabs.addView(button, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(52)
+            ).apply {
+                setMargins(dp(5), dp(3), dp(5), dp(5))
             })
+            button.minWidth = dp(132)
         }
-        root.addView(tabs)
+        val sourceScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            isFocusable = false
+            addView(tabs)
+        }
+        root.addView(sourceScroll, LinearLayout.LayoutParams(-1, dp(60)))
 
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -300,12 +320,42 @@ class MainActivity : Activity() {
         button.stateListAnimator = null
     }
 
+    /**
+     * High-contrast focus treatment for Android TV / Fire TV remotes.
+     * Foreground keeps the original button and card colors intact.
+     */
+    private fun enableTvFocus(view: View) {
+        view.isFocusable = true
+        view.isFocusableInTouchMode = false
+        fun focusFrame(active: Boolean) = GradientDrawable().apply {
+            setColor(if (active) 0x22ffd54f else Color.TRANSPARENT)
+            cornerRadius = dp(14).toFloat()
+            setStroke(
+                dp(if (active) 3 else 1),
+                if (active) 0xffffd54f.toInt() else 0x554f6685
+            )
+        }
+        view.foreground = focusFrame(false)
+        view.setOnFocusChangeListener { focusedView, focused ->
+            focusedView.foreground = focusFrame(focused)
+            focusedView.animate().cancel()
+            focusedView.animate()
+                .scaleX(if (focused) 1.045f else 1f)
+                .scaleY(if (focused) 1.045f else 1f)
+                .alpha(if (focused) 1f else 0.96f)
+                .setDuration(140)
+                .start()
+            focusedView.elevation = if (focused) dp(8).toFloat() else 0f
+        }
+    }
+
     private fun navButton(title: String, action: () -> Unit): Button {
         return Button(this).apply {
             text = title
             isAllCaps = false
             isFocusable = true
             stylePill(this)
+            enableTvFocus(this)
             setOnClickListener { action() }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)).apply {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
@@ -456,6 +506,8 @@ class MainActivity : Activity() {
             content.addView(Button(this).apply {
                 text = tr("clear_history")
                 isAllCaps = false
+                stylePill(this)
+                enableTvFocus(this)
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle(tx("Очистить историю?"))
@@ -476,6 +528,8 @@ class MainActivity : Activity() {
             content.addView(Button(this).apply {
                 text = tr("clear_cache")
                 isAllCaps = false
+                stylePill(this)
+                enableTvFocus(this)
                 setOnClickListener {
                     posters.evictAll()
                     Toast.makeText(this@MainActivity, tx("Кэш изображений очищен"), Toast.LENGTH_SHORT).show()
@@ -514,18 +568,15 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             isFocusable = true
-            isFocusableInTouchMode = true
+            isFocusableInTouchMode = false
             background = GradientDrawable().apply {
                 setColor(0xff182337.toInt())
                 cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), 0xff344762.toInt())
             }
             setPadding(dp(7), dp(7), dp(7), dp(7))
-            setOnClickListener { showDetails(card) }
-            setOnFocusChangeListener { view, focused ->
-                view.animate().scaleX(if (focused) 1.035f else 1f)
-                    .scaleY(if (focused) 1.035f else 1f).setDuration(120).start()
-                view.alpha = if (focused) 1f else .88f
-            }
+            enableTvFocus(this)
+            setOnClickListener { playCard(card) }
         }
         val poster = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -545,6 +596,7 @@ class MainActivity : Activity() {
             textSize = 11f
             isAllCaps = false
             stylePill(this, 0xff314764.toInt())
+            enableTvFocus(this)
             setOnClickListener {
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
                 persistLocalData()
@@ -557,6 +609,8 @@ class MainActivity : Activity() {
                 text = tr("remove_history")
                 textSize = 10f
                 isAllCaps = false
+                stylePill(this)
+                enableTvFocus(this)
                 setOnClickListener {
                     history.remove(card.pageUrl)
                     persistLocalData()
