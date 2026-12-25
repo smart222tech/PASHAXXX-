@@ -96,6 +96,45 @@ object AppLanguage {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, language).apply()
     }
 
+
+    fun literal(context: Context, russian: String): String {
+        val language = current(context).ifBlank { "de" }
+        val translations = mapOf(
+            "Продолжить" to listOf("Fortfahren", "Продолжить", "Continue"),
+            "Выход" to listOf("Beenden", "Выход", "Exit"),
+            "Текущий PIN" to listOf("Aktuelle PIN", "Текущий PIN", "Current PIN"),
+            "Введите текущий PIN, чтобы изменить или отключить защиту." to listOf("Gib die aktuelle PIN ein, um den Schutz zu ändern oder zu deaktivieren.", "Введите текущий PIN, чтобы изменить или отключить защиту.", "Enter your current PIN to change or disable protection."),
+            "Отмена" to listOf("Abbrechen", "Отмена", "Cancel"),
+            "Проверить" to listOf("Prüfen", "Проверить", "Verify"),
+            "Новый PIN (4–8 цифр)" to listOf("Neue PIN (4–8 Ziffern)", "Новый PIN (4–8 цифр)", "New PIN (4–8 digits)"),
+            "Установить родительский PIN" to listOf("Kindersicherungs-PIN festlegen", "Установить родительский PIN", "Set parental PIN"),
+            "PIN будет запрашиваться при каждом запуске приложения." to listOf("Die PIN wird bei jedem App-Start abgefragt.", "PIN будет запрашиваться при каждом запуске приложения.", "The PIN will be requested every time the app starts."),
+            "Отключить PIN" to listOf("PIN deaktivieren", "Отключить PIN", "Disable PIN"),
+            "Родительский PIN отключён" to listOf("Kindersicherungs-PIN deaktiviert", "Родительский PIN отключён", "Parental PIN disabled"),
+            "Сохранить" to listOf("Speichern", "Сохранить", "Save"),
+            "Родительский PIN сохранён" to listOf("Kindersicherungs-PIN gespeichert", "Родительский PIN сохранён", "Parental PIN saved"),
+            "PIN должен содержать 4–8 цифр" to listOf("Die PIN muss 4–8 Ziffern enthalten", "PIN должен содержать 4–8 цифр", "PIN must contain 4–8 digits"),
+            "Нет незавершённых видео" to listOf("Keine unvollständigen Videos", "Нет незавершённых видео", "No unfinished videos"),
+            "Продолжить просмотр" to listOf("Wiedergabe fortsetzen", "Продолжить просмотр", "Continue watching"),
+            "Очистить список" to listOf("Liste leeren", "Очистить список", "Clear list"),
+            "Очистить список?" to listOf("Liste leeren?", "Очистить список?", "Clear list?"),
+            "Список продолжения будет очищен." to listOf("Die Liste zum Fortsetzen wird geleert.", "Список продолжения будет очищен.", "The continue-watching list will be cleared."),
+            "Очистить" to listOf("Leeren", "Очистить", "Clear"),
+            "Нет видео, которое можно продолжить" to listOf("Kein Video zum Fortsetzen", "Нет видео, которое можно продолжить", "No video to resume"),
+            "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)." to listOf("Quelle konnte nicht aktualisiert werden. Gespeicherte Einträge werden angezeigt ($cachedCount).", "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount).", "Could not refresh source. Showing cached items ($cachedCount)."),
+            "Источник временно недоступен. Повторите обновление позже." to listOf("Quelle vorübergehend nicht verfügbar. Bitte später erneut versuchen.", "Источник временно недоступен. Повторите обновление позже.", "Source temporarily unavailable. Please try again later."),
+            "Очистить историю?" to listOf("Verlauf löschen?", "Очистить историю?", "Clear history?"),
+            "Все записи истории просмотров будут удалены. Избранное останется без изменений." to listOf("Der gesamte Wiedergabeverlauf wird gelöscht. Favoriten bleiben erhalten.", "Все записи истории просмотров будут удалены. Избранное останется без изменений.", "All viewing history entries will be deleted. Favorites will remain unchanged."),
+            "Кэш изображений очищен" to listOf("Bild-Cache geleert", "Кэш изображений очищен", "Image cache cleared"),
+            "Назад" to listOf("Zurück", "Назад", "Back"),
+            "Убрать из избранного" to listOf("Aus Favoriten entfernen", "Убрать из избранного", "Remove from favorites"),
+            "В избранное" to listOf("Zu Favoriten", "В избранное", "Add to favorites"),
+            "Загружаю видео…" to listOf("Video wird geladen…", "Загружаю видео…", "Loading video…"),
+            "Продолжить просмотр" to listOf("Wiedergabe fortsetzen", "Продолжить просмотр", "Continue watching")
+        )
+        return translations[russian]?.get(if (language == "de") 0 else if (language == "en") 2 else 1) ?: russian
+    }
+
     fun text(context: Context, key: String): String {
         val language = current(context).ifBlank { "de" }
         return dictionaries[language]?.get(key) ?: dictionaries["de"]?.get(key) ?: key
