@@ -47,3 +47,8 @@ The project is being adapted toward TV catalogue patterns found in FlickTV. This
 ### Branding
 - Display name: **Xvideos by PVUL**.
 - Launcher icon selection: pending user choice from the ten-concept collage.
+
+
+### Launcher icon
+- Selected design: glossy red chrome X, `Xvideos by PVUL` branding.
+- Resource: `app/src/main/res/drawable-nodpi/ic_pvul.jpg`.
