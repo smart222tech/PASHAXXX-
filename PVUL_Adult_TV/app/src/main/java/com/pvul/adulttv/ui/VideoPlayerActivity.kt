@@ -112,18 +112,16 @@ class VideoPlayerActivity : Activity() {
         if (isFinishing || isDestroyed || errorDialogVisible) return
         errorDialogVisible = true
         AlertDialog.Builder(this)
-            .setTitle("Не удалось воспроизвести")
+            .setTitle(AppLanguage.text(this, "playback_error"))
             .setMessage(
-                "Ошибка плеера: ${error.errorCodeName}.\n\n" +
-                    "Поток может быть недоступен напрямую, требовать авторизации или использовать неподдерживаемую защиту. " +
-                    "Можно повторить запрос или открыть оригинальную страницу сайта."
+                AppLanguage.text(this, "playback_error_message") + " (" + error.errorCodeName + ")"
             )
-            .setNegativeButton("Закрыть") { _, _ -> finish() }
-            .setNeutralButton("Повторить") { _, _ ->
+            .setNegativeButton(AppLanguage.text(this, "close")) { _, _ -> finish() }
+            .setNeutralButton(AppLanguage.text(this, "retry")) { _, _ ->
                 errorDialogVisible = false
                 player?.let { prepareAndPlay(it) }
             }
-            .setPositiveButton("Открыть на сайте") { _, _ -> openSourcePage() }
+            .setPositiveButton(AppLanguage.text(this, "open_site")) { _, _ -> openSourcePage() }
             .setOnCancelListener { errorDialogVisible = false }
             .show()
     }
