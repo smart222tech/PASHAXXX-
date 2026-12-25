@@ -1,10 +1,10 @@
 # Build Report
 
-## Cycle: 2026-12-25 — Compact Fire TV interface and source testing
+## Cycle: 2026-12-25 — XVideos-only reliability fix
 
 ### Changes
-- Reworked the toolbar into one compact row with History, Refresh, PIN, language and source selector.
-- App still starts directly in the XVideos catalogue; XNXX and RedTube are experimental alternatives.
+- Kept the compact toolbar with History, Refresh, PIN and language controls.
+- Restricted the app to XVideos and removed the source selector row.
 - Added category/tag link discovery from page markup.
 - Added public next-page link detection and a Load More control.
 - Removed the 48-card parser cap; video cards remain deduplicated by page URL.
@@ -23,5 +23,6 @@
 ## 2026-12-25 — Compact Fire TV catalogue and experimental sources
 - Removed the non-working search UI and redundant navigation/continue-watching/status controls.
 - Added compact History, Refresh, PIN and language controls.
-- Added source switching for XVideos, XNXX and RedTube; XNXX and RedTube remain unverified experiments pending Fire TV testing.
+- Kept XVideos as the only source; XNXX and RedTube were removed after the user confirmed they do not work.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
+\n\n## Follow-up fix — single source\n- Updated `AdultSources.all` to contain XVideos only.\n- Removed the now-redundant source selector from the home screen.\n- Build and Fire TV validation are pending; no successful APK is claimed yet.\n
