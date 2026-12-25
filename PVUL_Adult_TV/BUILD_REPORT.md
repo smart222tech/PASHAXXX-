@@ -1,17 +1,17 @@
 # Build Report
 
-## Cycle: 2026-12-25 — XVideos-only TV catalogue
+## Cycle: 2026-12-25 — Compact Fire TV interface and source testing
 
 ### Changes
-- Removed all sources except XVideos and removed provider tabs.
-- App now starts directly in the XVideos catalogue.
+- Reworked the toolbar into one compact row with History, Refresh, PIN, language and source selector.
+- App still starts directly in the XVideos catalogue; XNXX and RedTube are experimental alternatives.
 - Added category/tag link discovery from page markup.
 - Added public next-page link detection and a Load More control.
 - Removed the 48-card parser cap; video cards remain deduplicated by page URL.
 - Preserved the known-working XVideos embed playback path.
 
 ### Verification
-- GitHub source changes committed to feature/pasha-flix-flicktv-base.
+- GitHub source changes committed to feature/pasha-flix-flicktv-base (latest UI commit: `498944528956f8da1ce3dfecc2373891df4be82e`).
 - No Android build result or Fire TV device test has been confirmed yet.
 - Category totals are intentionally not guessed. The app can show loaded-card totals; exact per-category totals require finding an exposed count in live markup.
 
