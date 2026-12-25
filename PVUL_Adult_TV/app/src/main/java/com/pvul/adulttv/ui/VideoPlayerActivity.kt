@@ -45,6 +45,10 @@ class VideoPlayerActivity : Activity() {
             controllerAutoShow = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             setKeepContentOnPlayerReset(true)
+            // Media3 controller buttons must be reachable with a Fire TV DPAD.
+            isFocusable = true
+            isFocusableInTouchMode = true
+            descendantFocusability = android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS
         }
         root.addView(view, FrameLayout.LayoutParams(-1, -1))
         root.addView(TextView(this).apply {
@@ -55,6 +59,7 @@ class VideoPlayerActivity : Activity() {
             setBackgroundColor(0x66000000)
         }, FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT))
         setContentView(root)
+        view.post { view.requestFocus() }
 
         val httpFactory = DefaultHttpDataSource.Factory()
             .setUserAgent("Mozilla/5.0 (Linux; Android TV) AppleWebKit/537.36 Chrome/120.0 Safari/537.36")
