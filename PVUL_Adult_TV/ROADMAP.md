@@ -11,3 +11,10 @@
 ## Source policy
 - XVideos is the only enabled source because it is the only source confirmed by the user to play reliably on their Fire TV device.
 - Do not add another provider unless its catalogue and playback are independently verified on the target device.
+
+
+## 2026-12-25 — Compact Fire TV catalogue and experimental sources
+- Removed the non-working search UI and redundant navigation/continue-watching/status controls.
+- Added compact History, Refresh, PIN and language controls.
+- Added source switching for XVideos, XNXX and RedTube; XNXX and RedTube remain unverified experiments pending Fire TV testing.
+- Category chips now appear only when discovered; the redundant “All videos” chip is removed.
