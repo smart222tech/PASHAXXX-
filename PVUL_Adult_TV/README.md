@@ -36,3 +36,9 @@ The project is being adapted toward TV catalogue patterns found in FlickTV. This
 - Refresh: enlarged arrow button.
 - PIN: labelled, wider button.
 - Language: text button; History is not shown on the home toolbar.
+
+
+## 2026-12-25 — Pagination language fix
+- Added localized `load_more` and `loading_more` strings for German, Russian and English.
+- Replaced the hard-coded Russian pagination button text with the selected-language dictionary lookup.
+- The pagination action and XVideos page-loading behavior are unchanged.
