@@ -38,22 +38,42 @@ class MainActivity : Activity() {
     private var searchQuery = ""
     private var sourceStatus = ""
 
+    private fun tr(key: String) = AppLanguage.text(this, key)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         restoreLocalData()
+        if (AppLanguage.current(this).isBlank()) showLanguagePicker(firstRun = true)
+        else continueStartup()
+    }
+
+    private fun continueStartup() {
         if (!getPreferences(0).getBoolean("age_confirmed", false)) {
             AlertDialog.Builder(this)
                 .setTitle("PASHXXX · 18+")
-                .setMessage("Это приложение предназначено только для совершеннолетних пользователей. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.")
+                .setMessage(tr("age_message"))
                 .setCancelable(false)
-                .setNegativeButton("Выход") { _, _ -> finish() }
-                .setPositiveButton("Мне есть 18 лет") { _, _ ->
+                .setNegativeButton(tr("exit")) { _, _ -> finish() }
+                .setPositiveButton(tr("age_yes")) { _, _ ->
                     getPreferences(0).edit().putBoolean("age_confirmed", true).apply()
                     showHome()
                 }.show()
         } else {
             requirePin { showHome() }
         }
+    }
+
+    private fun showLanguagePicker(firstRun: Boolean) {
+        val languages = arrayOf("🇩🇪  Deutsch", "🇷🇺  Русский", "🇬🇧  English")
+        AlertDialog.Builder(this)
+            .setTitle(tr("choose_language"))
+            .setMessage(tr("language_subtitle"))
+            .setItems(languages) { _, which ->
+                AppLanguage.save(this, arrayOf("de", "ru", "en")[which])
+                if (firstRun) continueStartup() else showHome()
+            }
+            .setCancelable(!firstRun)
+            .show()
     }
 
     private fun requirePin(onSuccess: () -> Unit) {
@@ -63,18 +83,18 @@ class MainActivity : Activity() {
             return
         }
         val field = EditText(this).apply {
-            hint = "Введите родительский PIN"
+            hint = tr("enter_pin")
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
-            .setTitle("Родительский контроль")
-            .setMessage("Для доступа к PASHXXX требуется PIN.")
+            .setTitle(tr("parental_control"))
+            .setMessage(tr("enter_pin"))
             .setView(field)
             .setCancelable(false)
             .setPositiveButton("Продолжить") { _, _ ->
                 if (field.text.toString() == savedPin) onSuccess()
                 else {
-                    Toast.makeText(this, "Неверный PIN", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, tr("wrong_pin"), Toast.LENGTH_LONG).show()
                     finish()
                 }
             }
@@ -187,14 +207,14 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "Каталог · поиск · избранное · история"
+            text = "${tr("catalog")} · ${tr("favorites").lowercase()} · ${tr("history").lowercase()}"
             textSize = 15f
             setTextColor(0xffaab7ca.toInt())
             setPadding(0, dp(4), 0, dp(10))
         })
 
         searchField = EditText(this).apply {
-            hint = "Поиск по названию…"
+            hint = tr("search")
             setSingleLine(true)
             textSize = 16f
             setTextColor(Color.WHITE)
@@ -216,16 +236,18 @@ class MainActivity : Activity() {
         root.addView(searchField, LinearLayout.LayoutParams(-1, dp(48)))
 
         val navigation = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        navigation.addView(navButton("Каталог") { viewMode = "catalog"; renderCards() })
-        navigation.addView(navButton("Избранное") { viewMode = "favorites"; renderCards() })
-        navigation.addView(navButton("История") { viewMode = "history"; renderCards() })
-        navigation.addView(navButton("Обновить") { viewMode = "catalog"; loadSource() })
-        navigation.addView(navButton("PIN") { showPinSettings() })
+        navigation.addView(navButton(tr("catalog")) { viewMode = "catalog"; renderCards() })
+        navigation.addView(navButton(tr("favorites")) { viewMode = "favorites"; renderCards() })
+        navigation.addView(navButton(tr("history")) { viewMode = "history"; renderCards() })
+        navigation.addView(navButton(tr("refresh")) { viewMode = "catalog"; loadSource() })
+        navigation.addView(navButton(tr("pin")) { showPinSettings() })
+        navigation.addView(navButton("🌐") { showLanguagePicker(firstRun = false) })
         root.addView(navigation)
         root.addView(Button(this).apply {
-            text = "▶  Продолжить просмотр"
+            text = tr("continue")
             isAllCaps = false
             textSize = 15f
+            stylePill(this, 0xff6750a4.toInt())
             setOnClickListener { showContinueWatching() }
         }, LinearLayout.LayoutParams(-1, dp(46)).apply {
             setMargins(dp(3), dp(2), dp(3), dp(5))
@@ -237,6 +259,7 @@ class MainActivity : Activity() {
                 text = source.name
                 isAllCaps = false
                 isFocusable = true
+                stylePill(this, if (source.id == selected.id) 0xff6750a4.toInt() else 0xff26364f.toInt())
                 setOnClickListener {
                     selected = source
                     viewMode = "catalog"
@@ -258,11 +281,27 @@ class MainActivity : Activity() {
         loadSource()
     }
 
+    private fun stylePill(button: Button, color: Int = 0xff26364f.toInt()) {
+        button.isAllCaps = false
+        button.setTextColor(Color.WHITE)
+        button.textSize = 13f
+        button.minHeight = 0
+        button.minimumHeight = 0
+        button.setPadding(dp(9), dp(5), dp(9), dp(5))
+        button.background = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(18).toFloat()
+            setStroke(dp(1), 0xff425674.toInt())
+        }
+        button.stateListAnimator = null
+    }
+
     private fun navButton(title: String, action: () -> Unit): Button {
         return Button(this).apply {
             text = title
             isAllCaps = false
             isFocusable = true
+            stylePill(this)
             setOnClickListener { action() }
             layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
@@ -308,7 +347,7 @@ class MainActivity : Activity() {
                         edit.remove("continue_list").remove("continue_entry").apply()
                     }.show()
             }
-            .setNegativeButton("Назад", null)
+            .setNegativeButton(tr("back"), null)
             .show()
     }
 
@@ -396,8 +435,8 @@ class MainActivity : Activity() {
         }
         val visible = base.filter { it.title.contains(searchQuery, ignoreCase = true) }
         val heading = when (viewMode) {
-            "favorites" -> "Избранное"
-            "history" -> "История просмотров"
+            "favorites" -> tr("favorites")
+            "history" -> tr("history")
             else -> selected.name
         }
         content.addView(label("$heading · ${visible.size}"))
@@ -406,7 +445,7 @@ class MainActivity : Activity() {
         }
         if (viewMode == "history" && history.isNotEmpty()) {
             content.addView(Button(this).apply {
-                text = "Очистить историю просмотров"
+                text = tr("clear_history")
                 isAllCaps = false
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
@@ -426,7 +465,7 @@ class MainActivity : Activity() {
         }
         if (viewMode == "catalog") {
             content.addView(Button(this).apply {
-                text = "Очистить кэш постеров"
+                text = tr("clear_cache")
                 isAllCaps = false
                 setOnClickListener {
                     posters.evictAll()
@@ -439,10 +478,10 @@ class MainActivity : Activity() {
         }
         if (visible.isEmpty()) {
             val message = when {
-                searchQuery.isNotBlank() -> "Ничего не найдено."
-                viewMode == "favorites" -> "Пока нет избранных видео. Добавляйте их кнопкой ☆ на карточке."
-                viewMode == "history" -> "История пока пуста. Открытые видео появятся здесь."
-                else -> "Каталог пока пуст. Обновите источник или проверьте доступность сайта."
+                searchQuery.isNotBlank() -> tr("not_found")
+                viewMode == "favorites" -> tr("empty_favorites")
+                viewMode == "history" -> tr("empty_history")
+                else -> tr("empty_catalog")
             }
             content.addView(label(message))
             return
@@ -493,7 +532,7 @@ class MainActivity : Activity() {
             setPadding(dp(5), dp(5), dp(5), dp(3))
         }, LinearLayout.LayoutParams(-1, dp(46)))
         val favoriteButton = Button(this).apply {
-            text = if (favorites.contains(card.pageUrl)) "★ В избранном" else "☆ В избранное"
+            text = if (favorites.contains(card.pageUrl)) tr("in_favorites") else tr("add_favorite")
             textSize = 11f
             isAllCaps = false
             setOnClickListener {
@@ -505,7 +544,7 @@ class MainActivity : Activity() {
         cardRoot.addView(favoriteButton, LinearLayout.LayoutParams(-1, dp(42)))
         if (viewMode == "history") {
             cardRoot.addView(Button(this).apply {
-                text = "Убрать из истории"
+                text = tr("remove_history")
                 textSize = 10f
                 isAllCaps = false
                 setOnClickListener {
@@ -566,7 +605,7 @@ class MainActivity : Activity() {
                 persistLocalData()
                 renderCards()
             }
-            .setPositiveButton("Смотреть") { _, _ -> playCard(card) }
+            .setPositiveButton(tr("watch")) { _, _ -> playCard(card) }
             .show()
     }
 
