@@ -20,7 +20,11 @@ data class CatalogPage(
 )
 
 object AdultSources {
-    val all = listOf(VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"))
+    val all = listOf(
+        VideoSource("xvideos", "XVideos", "https://www.xvideos.com/"),
+        VideoSource("xnxx", "XNXX", "https://www.xnxx.com/"),
+        VideoSource("redtube", "RedTube", "https://www.redtube.com/")
+    )
 }
 
 /**
