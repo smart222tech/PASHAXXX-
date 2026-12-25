@@ -17,3 +17,10 @@
 - Removed the source selector from the home screen because only one source remains.
 - Category chips now appear only when discovered; the redundant “All videos” chip is removed.
 \n\n## 2026-12-25 — Single-source reliability fix\n- Restricted AdultSources to XVideos only.\n- Removed the source-selector row from the Fire TV toolbar.\n- Existing XVideos catalogue, pagination and playback implementation remain unchanged.\n
+
+## 2026-12-25 — Final toolbar refinement
+- Removed the History button from the home toolbar.
+- Replaced the language globe with a clearly labelled `Language` button.
+- Kept the `PIN` label and increased its button width and text size.
+- Enlarged the Refresh arrow button for easier Fire TV remote selection.
+- XVideos-only catalogue and playback flow are unchanged.
