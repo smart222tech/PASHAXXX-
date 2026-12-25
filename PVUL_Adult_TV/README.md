@@ -4,9 +4,9 @@ Native Android TV catalogue prototype built in Kotlin for Fire TV and Android TV
 
 ## Current implementation
 - Compact TV home screen: video catalogue is the primary content.
-- Small toolbar: History, Refresh (↻), PIN settings and language selector.
+- Single compact toolbar: History (clock icon), Refresh (↻), PIN and language icons; source switching shares the same row.
 - Removed the search field, redundant Catalog/Favorites navigation, Continue Watching banner, “All videos” chip, catalogue heading, loaded-video counter and poster-cache button.
-- Compact source switcher with three experimental catalogue sources: XVideos, XNXX and RedTube.
+- Compact source switcher with XVideos, XNXX and RedTube; only XVideos is confirmed working on the user's Fire TV.
 - Category chips are shown only when category links are discovered on the selected source.
 - HTML metadata/catalog extraction using Jsoup.
 - Native Media3 playback for direct MP4/HLS URLs exposed in public page markup.
