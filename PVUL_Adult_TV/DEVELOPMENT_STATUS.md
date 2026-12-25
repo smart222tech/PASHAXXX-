@@ -34,3 +34,9 @@ feature/pasha-flix-flicktv-base
 - Kept the `PIN` label and increased its button width and text size.
 - Enlarged the Refresh arrow button for easier Fire TV remote selection.
 - XVideos-only catalogue and playback flow are unchanged.
+
+
+## 2026-12-25 — Pagination language fix
+- Added localized `load_more` and `loading_more` strings for German, Russian and English.
+- Replaced the hard-coded Russian pagination button text with the selected-language dictionary lookup.
+- The pagination action and XVideos page-loading behavior are unchanged.
