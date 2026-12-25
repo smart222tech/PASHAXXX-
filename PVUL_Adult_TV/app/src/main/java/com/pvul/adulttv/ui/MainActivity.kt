@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private var sourceStatus = ""
 
     private fun tr(key: String) = AppLanguage.text(this, key)
+    private fun tx(value: String) = AppLanguage.literal(this, value)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,14 +92,14 @@ class MainActivity : Activity() {
             .setMessage(tr("enter_pin"))
             .setView(field)
             .setCancelable(false)
-            .setPositiveButton("Продолжить") { _, _ ->
+            .setPositiveButton(tx("Продолжить")) { _, _ ->
                 if (field.text.toString() == savedPin) onSuccess()
                 else {
                     Toast.makeText(this, tr("wrong_pin"), Toast.LENGTH_LONG).show()
                     finish()
                 }
             }
-            .setNegativeButton("Выход") { _, _ -> finish() }
+            .setNegativeButton(tx("Выход")) { _, _ -> finish() }
             .show()
     }
 
@@ -109,41 +110,41 @@ class MainActivity : Activity() {
             return
         }
         val field = EditText(this).apply {
-            hint = "Текущий PIN"
+            hint = tx("Текущий PIN")
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
             .setTitle("Родительский контроль")
-            .setMessage("Введите текущий PIN, чтобы изменить или отключить защиту.")
+            .setMessage(tx("Введите текущий PIN, чтобы изменить или отключить защиту."))
             .setView(field)
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton("Проверить") { _, _ ->
+            .setNegativeButton(tx("Отмена"), null)
+            .setPositiveButton(tx("Проверить")) { _, _ ->
                 if (field.text.toString() == currentPin) showPinEditor()
-                else Toast.makeText(this, "Неверный PIN", Toast.LENGTH_LONG).show()
+                else Toast.makeText(this, tx("Неверный PIN"), Toast.LENGTH_LONG).show()
             }
             .show()
     }
 
     private fun showPinEditor() {
         val field = EditText(this).apply {
-            hint = "Новый PIN (4–8 цифр)"
+            hint = tx("Новый PIN (4–8 цифр)")
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
-            .setTitle("Установить родительский PIN")
-            .setMessage("PIN будет запрашиваться при каждом запуске приложения.")
+            .setTitle(tx("Установить родительский PIN"))
+            .setMessage(tx("PIN будет запрашиваться при каждом запуске приложения."))
             .setView(field)
-            .setNegativeButton(if (prefs.getString("parental_pin", "").orEmpty().isBlank()) "Отмена" else "Отключить PIN") { _, _ ->
+            .setNegativeButton(if (prefs.getString("parental_pin", "").orEmpty().isBlank()) tx("Отмена") else tx("Отключить PIN")) { _, _ ->
                 prefs.edit().remove("parental_pin").apply()
-                Toast.makeText(this, "Родительский PIN отключён", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tx("Родительский PIN отключён"), Toast.LENGTH_SHORT).show()
             }
-            .setPositiveButton("Сохранить") { _, _ ->
+            .setPositiveButton(tx("Сохранить")) { _, _ ->
                 val pin = field.text.toString()
                 if (pin.matches(Regex("\\d{4,8}"))) {
                     prefs.edit().putString("parental_pin", pin).apply()
-                    Toast.makeText(this, "Родительский PIN сохранён", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, tx("Родительский PIN сохранён"), Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, "PIN должен содержать 4–8 цифр", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, tx("PIN должен содержать 4–8 цифр"), Toast.LENGTH_LONG).show()
                 }
             }
             .show()
@@ -319,7 +320,7 @@ class MainActivity : Activity() {
         val entries = runCatching { JSONArray(store.getString("continue_list", "[]")) }.getOrElse { JSONArray() }
         val items = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }
         if (items.isEmpty()) {
-            Toast.makeText(this, "Нет незавершённых видео", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tx("Нет незавершённых видео"), Toast.LENGTH_SHORT).show()
             return
         }
         val labels = items.map {
@@ -327,7 +328,7 @@ class MainActivity : Activity() {
             "${it.optString("title")}  ·  ${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Продолжить просмотр")
+            .setTitle(tx("Продолжить просмотр"))
             .setItems(labels) { _, index ->
                 val item = items[index]
                 startActivity(
@@ -337,12 +338,12 @@ class MainActivity : Activity() {
                         .putExtra("page_url", item.optString("page_url"))
                 )
             }
-            .setNeutralButton("Очистить список") { _, _ ->
+            .setNeutralButton(tx("Очистить список")) { _, _ ->
                 AlertDialog.Builder(this)
-                    .setTitle("Очистить список?")
-                    .setMessage("Список продолжения будет очищен.")
-                    .setNegativeButton("Отмена", null)
-                    .setPositiveButton("Очистить") { _, _ ->
+                    .setTitle(tx("Очистить список?"))
+                    .setMessage(tx("Список продолжения будет очищен."))
+                    .setNegativeButton(tx("Отмена"), null)
+                    .setPositiveButton(tx("Очистить")) { _, _ ->
                         val edit = store.edit()
                         items.forEach {
                             val hash = java.security.MessageDigest.getInstance("SHA-256")
@@ -365,7 +366,7 @@ class MainActivity : Activity() {
         val title = entry?.optString("title").orEmpty()
         val position = entry?.optLong("position", 0L) ?: 0L
         if (mediaUrl.isBlank() || position <= 10_000L) {
-            Toast.makeText(this, "Нет видео, которое можно продолжить", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tx("Нет видео, которое можно продолжить"), Toast.LENGTH_SHORT).show()
             return
         }
         startActivity(
@@ -393,9 +394,9 @@ class MainActivity : Activity() {
                 } else {
                     val cachedCount = catalog.values.count { it.sourceId == sourceAtRequest.id }
                     sourceStatus = if (cachedCount > 0) {
-                        "Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount)."
+                        tx("Не удалось обновить источник. Показаны сохранённые карточки ($cachedCount).")
                     } else {
-                        "Источник временно недоступен. Повторите обновление позже."
+                        tx("Источник временно недоступен. Повторите обновление позже.")
                     }
                 }
                 renderCards()
@@ -454,10 +455,10 @@ class MainActivity : Activity() {
                 isAllCaps = false
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Очистить историю?")
-                        .setMessage("Все записи истории просмотров будут удалены. Избранное останется без изменений.")
-                        .setNegativeButton("Отмена", null)
-                        .setPositiveButton("Очистить") { _, _ ->
+                        .setTitle(tx("Очистить историю?"))
+                        .setMessage(tx("Все записи истории просмотров будут удалены. Избранное останется без изменений."))
+                        .setNegativeButton(tx("Отмена"), null)
+                        .setPositiveButton(tx("Очистить")) { _, _ ->
                             history.clear()
                             persistLocalData()
                             renderCards()
@@ -474,7 +475,7 @@ class MainActivity : Activity() {
                 isAllCaps = false
                 setOnClickListener {
                     posters.evictAll()
-                    Toast.makeText(this@MainActivity, "Кэш изображений очищен", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, tx("Кэш изображений очищен"), Toast.LENGTH_SHORT).show()
                     renderCards()
                 }
             }, LinearLayout.LayoutParams(-1, dp(44)).apply {
@@ -605,8 +606,8 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(card.title)
             .setMessage("Источник: ${card.sourceName}\n\nЕсли страница открыто предоставляет MP4/HLS, видео запустится в Media3. В остальных случаях откроется официальный плеер сайта во встроенном WebView.")
-            .setNegativeButton("Назад", null)
-            .setNeutralButton(if (favorites.contains(card.pageUrl)) "Убрать из избранного" else "В избранное") { _, _ ->
+            .setNegativeButton(tx("Назад"), null)
+            .setNeutralButton(if (favorites.contains(card.pageUrl)) tx("Убрать из избранного") else tx("В избранное")) { _, _ ->
                 if (!favorites.add(card.pageUrl)) favorites.remove(card.pageUrl)
                 persistLocalData()
                 renderCards()
@@ -620,7 +621,7 @@ class MainActivity : Activity() {
         history.add(0, card.pageUrl)
         while (history.size > 100) history.removeAt(history.lastIndex)
         persistLocalData()
-        Toast.makeText(this, "Загружаю видео…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tx("Загружаю видео…"), Toast.LENGTH_SHORT).show()
         worker.execute {
             val result = runCatching { provider.loadDetail(card) }
             runOnUiThread {
