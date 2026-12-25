@@ -1,7 +1,7 @@
 # Roadmap
 
-## Current focus — XVideos TV client
-1. Verify the next-page selector against live XVideos HTML on Fire TV.
+## Current focus — compact multi-source TV catalogue
+1. Verify the compact one-row toolbar and source selector on Fire TV; ensure the first poster row is immediately visible.
 2. Verify category/tag navigation links and add site-provided category totals where publicly exposed.
 3. Test multiple pages and deduplication to confirm the catalogue grows beyond the first page.
 4. Improve lazy poster extraction based on real current XVideos markup.
@@ -9,8 +9,8 @@
 6. Add robust retry/loading/empty states and prevent duplicate pagination requests.
 
 ## Source policy
-- XVideos is the only enabled source because it is the only source confirmed by the user to play reliably on their Fire TV device.
-- Do not add another provider unless its catalogue and playback are independently verified on the target device.
+- XVideos remains the known-working default source.
+- XNXX and RedTube are explicitly experimental options for the user's Fire TV test; remove either if playback or remote navigation fails.
 
 
 ## 2026-12-25 — Compact Fire TV catalogue and experimental sources
