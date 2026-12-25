@@ -47,7 +47,7 @@ class OfficialPlaybackActivity : Activity() {
 
         originalPageUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
         if (!isHttpUrl(originalPageUrl)) {
-            Toast.makeText(this, "Некорректный адрес страницы", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, AppLanguage.text(this, "invalid_url"), Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -150,7 +150,7 @@ class OfficialPlaybackActivity : Activity() {
             setOnClickListener { finish() }
         }
         topBar.isFocusable = false
-        topBar.text = "‹  НАЗАД     ПУЛЬТ: стрелки — курсор · OK — нажать"
+        topBar.text = AppLanguage.text(this, "remote_help")
         root.addView(topBar, FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP))
 
         // TV remote pointer: DPAD moves the cursor and OK sends a normal tap to the WebView.
