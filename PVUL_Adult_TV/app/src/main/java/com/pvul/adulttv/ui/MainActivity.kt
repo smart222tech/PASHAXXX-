@@ -374,7 +374,7 @@ class MainActivity : Activity() {
     private fun loadSource() {
         if (viewMode != "catalog") return
         val sourceAtRequest = selected
-        sourceStatus = "Подключение к ${sourceAtRequest.name}…"
+        sourceStatus = "${tr("connecting")} ${sourceAtRequest.name}…"
         renderCards()
         worker.execute {
             val result = loadSourceWithRetry(sourceAtRequest)
@@ -383,7 +383,7 @@ class MainActivity : Activity() {
                 val cards = result.getOrNull().orEmpty()
                 cards.forEach { catalog[it.pageUrl] = it }
                 if (result.isSuccess) {
-                    sourceStatus = "Каталог обновлён · ${cards.size} карточек"
+                    sourceStatus = "${tr("catalog_updated")} · ${cards.size}"
                     persistLocalData()
                 } else {
                     val cachedCount = catalog.values.count { it.sourceId == sourceAtRequest.id }
