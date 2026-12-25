@@ -1,22 +1,13 @@
 # Roadmap
 
-## Next development cycle
-1. Validate all six source catalogues on Fire TV Stick 4K Max.
-2. Record poster success, catalog count, playback startup, audio/video, remote navigation and stability per source.
-3. Add source-specific poster selectors only where live HTML proves they are needed.
-4. Diagnose playback errors using official page behavior and WebView media diagnostics; do not bypass DRM or access controls.
-5. Add per-source status indicators (catalog loaded / poster availability / playback handoff).
-6. Add graceful empty-state messaging and retry controls for temporarily unavailable sources.
+## Current focus — XVideos TV client
+1. Verify the next-page selector against live XVideos HTML on Fire TV.
+2. Verify category/tag navigation links and add site-provided category totals where publicly exposed.
+3. Test multiple pages and deduplication to confirm the catalogue grows beyond the first page.
+4. Improve lazy poster extraction based on real current XVideos markup.
+5. Test long-list scrolling, focus restoration and remote navigation on Fire TV Stick 4K Max.
+6. Add robust retry/loading/empty states and prevent duplicate pagination requests.
 
-## Current source set
-- XVideos
-- Pornhub
-- Pornav.net
-- YouPorn
-- RedTube
-- Tube8
-
-## Acceptance criteria
-- Every source can be selected with the Fire TV remote.
-- Catalogue cards show title and poster when the public page exposes them.
-- Playback is tested independently for each source; a source is not marked working until video and audio are confirmed on-device.
+## Source policy
+- XVideos is the only enabled source because it is the only source confirmed by the user to play reliably on their Fire TV device.
+- Do not add another provider unless its catalogue and playback are independently verified on the target device.
