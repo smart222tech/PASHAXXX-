@@ -1,4 +1,4 @@
-name: PVUL TV WebShell APK
+name: PVUL TV WebShell APK and AAB
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - ".github/workflows/pvul-webview-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,17 +25,39 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build stage 1 debug APK
+      - name: Build debug APK and AAB
         working-directory: PVUL_Adult_TV
-        run: gradle --no-daemon assembleDebug
-      - name: Rename stage 1 APK
         run: |
+          set -euo pipefail
+          gradle --no-daemon assembleDebug
+          gradle --no-daemon bundleDebug
+      - name: Rename stage 1 APK and AAB
+        run: |
+          set -euo pipefail
           mkdir -p dist
-          cp PVUL_Adult_TV/app/build/outputs/apk/debug/app-debug.apk dist/tvwebshell-v0.1-debug.apk
-      - name: Upload stage 1 APK
+          cp PVUL_Adult_TV/app/build/outputs/apk/debug/app-debug.apk dist/tvwebshell-debug.apk
+          cp PVUL_Adult_TV/app/build/outputs/bundle/debug/app-debug.aab dist/tvwebshell-debug.aab
+      - name: Upload stage 1 APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: tvwebshell-v0.1-debug
-          path: dist/tvwebshell-v0.1-debug.apk
+          name: tvwebshell-android-builds
+          path: |
+            dist/tvwebshell-debug.apk
+            dist/tvwebshell-debug.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+      - name: Publish APK and AAB to GitHub Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-build-${{ github.run_number }}
+          name: PVUL TV WebShell — Android Build ${{ github.run_number }}
+          prerelease: true
+          body: |
+            Automated debug APK and AAB from commit ${{ github.sha }}.
+            These builds are for testing; production Play signing requires the permanent upload key.
+          files: |
+            dist/tvwebshell-debug.apk
+            dist/tvwebshell-debug.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
